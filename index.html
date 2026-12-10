@@ -44,7 +44,8 @@
   --r:20px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:92px}
+section[id]{scroll-margin-top:92px}
 body{font-family:"Tajawal",system-ui,Tahoma,sans-serif;background:var(--bg);color:var(--text);line-height:1.85;font-size:17px;font-weight:400;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img{display:block;width:100%}
@@ -132,6 +133,23 @@ h1 em{font-style:normal;color:var(--gold)}
 .colors i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
 @media (max-width:520px){.item{font-size:14.5px;padding:12px}.items{gap:10px}}
 .p3d h2{margin-bottom:12px}
+
+/* ---------- Prices & FAQ ---------- */
+.price-note{margin-top:14px;color:var(--wine);font-weight:700}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.price-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.price-card h3{font-family:"Amiri",serif;font-size:27px;color:var(--wine);margin-bottom:14px}
+.price-card ul{list-style:none;display:grid;gap:10px}
+.price-card li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.price-card li:last-child{border-bottom:0}
+.price-card b{color:var(--ink);white-space:nowrap}
+.price-card .small{font-size:14.5px;margin-top:14px}
+.faq{max-width:820px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.faq summary{cursor:pointer;color:var(--ink);font-weight:700}
+.faq p{margin-top:8px;font-size:15.5px}
+.req{color:var(--wine)}
+
 @media (max-width:900px){.p3d{grid-template-columns:1fr;gap:32px}.items{grid-template-columns:1fr 1fr}}
 
 
@@ -238,13 +256,30 @@ footer .logo{margin-bottom:10px}
 .float-wa:hover{transform:scale(1.06)}
 .float-wa svg{width:28px;height:28px;fill:#fff}
 
+
+/* ---------- Prices & FAQ ---------- */
+.price-note{margin-top:14px;color:var(--wine);font-weight:700}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.price-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:30px}
+.price-card h3{font-family:"Amiri",serif;font-size:27px;color:var(--wine);margin-bottom:14px}
+.price-card ul{list-style:none;display:grid;gap:10px}
+.price-card li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed var(--line);padding-bottom:8px}
+.price-card li:last-child{border-bottom:0}
+.price-card b{color:var(--ink);white-space:nowrap}
+.price-card .small{font-size:14.5px;margin-top:14px}
+.faq{max-width:820px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
+.faq summary{cursor:pointer;color:var(--ink);font-weight:700}
+.faq p{margin-top:8px;font-size:15.5px}
+.req{color:var(--wine)}
+
 @media (max-width:900px){
   .links{display:none}
   .hero{padding:36px 0 70px}
   .hero-grid{grid-template-columns:1fr;gap:40px}
-  .collage{order:-1}
+  .collage{order:2;max-height:300px}.collage .big{aspect-ratio:4/3}.hero{padding-top:28px}.cta .btn{flex:1}.float-wa{bottom:16px;left:16px;width:50px;height:50px}body{padding-bottom:72px}
   .trust{gap:20px}
-  .svcs,.steps,.contact,.order{grid-template-columns:1fr}
+  .svcs,.steps,.contact,.order,.prices{grid-template-columns:1fr}
   .steps::before{display:none}
   .gallery{grid-template-columns:1fr 1fr}
   .why{grid-template-columns:1fr 1fr}
@@ -274,7 +309,7 @@ footer .logo{margin-bottom:10px}
 <header id="hdr">
   <div class="wrap nav">
     <a href="#top" class="logo">ترف<small>TARAF.DESIGN</small></a>
-    <nav class="links"><a href="#services">خدماتنا</a><a href="#print3d">الطباعة ثلاثية الأبعاد</a><a href="#work">أعمالنا</a><a href="#how">طريقة الطلب</a><a href="#contact">تواصل</a></nav>
+    <nav class="links"><a href="#services">خدماتنا</a><a href="#print3d">الطباعة ثلاثية الأبعاد</a><a href="#work">أعمالنا</a><a href="#prices">الأسعار</a><a href="#how">طريقة الطلب</a><a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل</a></nav>
     <a class="btn btn-wine btn-sm" href="#order">اطلب تصميمك</a>
   </div>
 </header>
@@ -288,7 +323,7 @@ footer .logo{margin-bottom:10px}
         <p class="rotator">نصمّم لـ <span id="rot">عرسك</span></p>
         <p class="lead">دعوات رقمية فاخرة، وتنسيقات راقية، ومطبوعات ثلاثية الأبعاد. كل قطعة نصنعها لك أنت، بذوق يليق بك.</p>
         <div class="cta">
-          <a class="btn btn-wine js-wa" href="#">احجز تصميمك</a>
+          <a class="btn btn-wine" href="#order">اطلب تصميمك</a>
           <a class="btn btn-line" href="#work">شوف أعمالنا</a>
         </div>
         <div class="trust">
@@ -311,11 +346,11 @@ footer .logo{margin-bottom:10px}
       <div class="svcs">
         <a href="#order" class="svc reveal" data-svc="دعوة رقمية">
           <div class="ph"><img src="img/inv-lavender.jpg" alt="" style="object-position:center 35%"></div>
-          <div class="body"><span class="n">٠١</span><h3>دعوات إلكترونية فاخرة</h3><p>دعوة باسمك وبذوقك للأعراس والملكة والمواليد والتخرّج، جاهزة ترسلها واتساب أو تنشرها.</p><span class="go">اطلب دعوتك</span></div>
+          <div class="body"><span class="n">٠١</span><h3>دعوات إلكترونية فاخرة</h3><p>دعوة باسمك وبذوقك للأعراس والملكة والمواليد والتخرّج، جاهزة ترسلها واتساب أو تنشرها.</p><p class="price-note">تبدأ من 20 درهم</p><span class="go">اطلب دعوتك</span></div>
         </a>
         <a href="#order" class="svc reveal" data-svc="تنسيق مناسبة">
           <div class="ph"><img src="img/setup.jpg" alt=""></div>
-          <div class="body"><span class="n">٠٢</span><h3>تنسيقات راقية للمناسبات</h3><p>طاولات وزوايا وتوزيعات بتنسيق متكامل يخلي ضيوفك يتذكرون التفاصيل.</p><span class="go">نسّق مناسبتك</span></div>
+          <div class="body"><span class="n">٠٢</span><h3>تنسيقات راقية للمناسبات</h3><p>طاولات وزوايا وتوزيعات بتنسيق متكامل يخلي ضيوفك يتذكرون التفاصيل.</p><p class="price-note">الباقات تبدأ من 350 درهم</p><span class="go">نسّق مناسبتك</span></div>
         </a>
         <a href="#order" class="svc reveal" data-svc="طباعة ثلاثية الأبعاد">
           <div class="ph printer"><div class="pr" aria-hidden="true">
@@ -325,7 +360,7 @@ footer .logo{margin-bottom:10px}
             <div class="bed"></div>
             <div class="rail"><div class="head"></div></div>
           </div></div>
-          <div class="body"><span class="n">٠٣</span><h3>مطبوعات ثلاثية الأبعاد</h3><p>ميداليات بالأسماء، وتذكارات، وهدايا توزيعات. نطبعها لك بالألوان والتصميم اللي تختاره.</p><span class="go">اطلب قطعتك</span></div>
+          <div class="body"><span class="n">٠٣</span><h3>مطبوعات ثلاثية الأبعاد</h3><p>ميداليات بالأسماء، وتذكارات، وهدايا توزيعات. نطبعها لك بالألوان والتصميم اللي تختاره.</p><p class="price-note">السعر حسب التصميم والوقت والكمية</p><span class="go">اطلب قطعتك</span></div>
         </a>
       </div>
     </div>
@@ -386,6 +421,40 @@ footer .logo{margin-bottom:10px}
     </div>
   </section>
 
+
+  <section id="prices" class="alt">
+    <div class="wrap">
+      <div class="head reveal"><span class="kicker">الأسعار</span><h2>أسعار واضحة من البداية</h2><p>اختر الخدمة المناسبة، وبنأكد لك التفاصيل النهائية قبل اعتماد الطلب.</p></div>
+      <div class="prices">
+        <div class="price-card reveal"><h3>الدعوات الرقمية</h3><ul>
+          <li><span>تصميم صورة جاهزة</span><b>20 درهم</b></li>
+          <li><span>تصميم صورة جديدة</span><b>45 درهم</b></li>
+          <li><span>تصميم فيديو جاهز</span><b>55 درهم</b></li>
+          <li><span>تصميم فيديو جديد</span><b>65 درهم</b></li>
+        </ul><p class="small">التعديل الإضافي بعد الاستلام 20 درهم. الأسعار ثابتة.</p></div>
+        <div class="price-card reveal"><h3>باقات التنسيق</h3><ul>
+          <li><span>الباقة الأولى</span><b>350 درهم</b></li>
+          <li><span>الباقة الثانية</span><b>550 درهم</b></li>
+          <li><span>الباقة الثالثة</span><b>750 درهم</b></li>
+        </ul><p class="small">تأكيد الطلب قبل المناسبة بأسبوع، مع إيداع عربون مقدم لاعتماد الطلب.</p></div>
+        <div class="price-card reveal"><h3>مطبوعات 3D</h3><p>السعر يعتمد على <b>التصميم ووقت التنفيذ والكمية</b> المطلوبة.</p><p class="small">أرسل فكرتك أو صورة القطعة والكمية، وبنرسل لك عرض السعر قبل اعتماد الطلب والطباعة.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="head reveal"><span class="kicker">الأسئلة الشائعة</span><h2>قبل ما تطلب</h2></div>
+      <div class="faq">
+        <details class="reveal"><summary>كيف أطلب؟</summary><p>عبّي نموذج الطلب أو كلمنا واتساب، وشاركنا المناسبة والتاريخ والألوان والفكرة. بنأكد لك السعر والتفاصيل قبل اعتماد الطلب.</p></details>
+        <details class="reveal"><summary>متى لازم أكد طلب التنسيق؟</summary><p>تأكيد طلب التنسيق يكون قبل المناسبة بأسبوع على الأقل، مع إيداع عربون مقدم لاعتماد الطلب وحجز الموعد.</p></details>
+        <details class="reveal"><summary>هل أسعار الدعوات ثابتة؟</summary><p>إي، أسعار الدعوات ثابتة حسب نوع التصميم. التعديل الإضافي بعد استلام التصميم يضاف له 20 درهم.</p></details>
+        <details class="reveal"><summary>كيف ينحسب سعر قطعة 3D؟</summary><p>يعتمد السعر على التصميم ووقت التنفيذ والكمية. أرسل الفكرة أو الصورة والكمية المطلوبة، وبنعرض عليك التصميم والسعر قبل الطباعة.</p></details>
+        <details class="reveal"><summary>وين توصلون؟</summary><p>نوصل لكل الإمارات. رسوم ومدة التوصيل تعتمد على الإمارة والطلب، وبنأكدها لك قبل اعتماد الطلب.</p></details>
+      </div>
+    </div>
+  </section>
+
   <section id="how">
     <div class="wrap">
       <div class="head reveal"><span class="kicker">طريقة الطلب</span><h2>ثلاث خطوات بسيطة</h2></div>
@@ -406,8 +475,8 @@ footer .logo{margin-bottom:10px}
         </div>
         <form id="orderForm">
           <div class="row">
-            <div><label for="name">الاسم</label><input id="name" required placeholder="اسمك الكريم"></div>
-            <div><label for="service">الخدمة</label>
+            <div><label for="name">الاسم <span class="req">*</span></label><input id="name" required placeholder="اسمك الكريم"></div>
+            <div><label for="service">الخدمة <span class="req">*</span></label>
               <select id="service" required>
                 <option value="">اختر الخدمة</option>
                 <option>دعوة رقمية</option>
@@ -420,7 +489,11 @@ footer .logo{margin-bottom:10px}
             <div><label for="occasion">المناسبة</label><input id="occasion" placeholder="عرس، مولود، تخرّج…"></div>
             <div><label for="date">تاريخ المناسبة</label><input id="date" type="date"></div>
           </div>
-          <div><label for="details">التفاصيل</label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
+          <div class="row">
+            <div><label for="emirate">الإمارة</label><select id="emirate"><option value="">اختر الإمارة</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
+            <div><label for="quantity">الكمية أو عدد الضيوف</label><input id="quantity" inputmode="numeric" placeholder="مثال: 24"></div>
+          </div>
+          <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
           <button class="btn btn-wine" type="submit">أرسل الطلب عبر واتساب</button>
           <p class="hint">عندك صورة أو فكرة؟ أرسلها في نفس المحادثة بعد ما ينفتح واتساب.</p>
         </form>
@@ -502,7 +575,7 @@ document.getElementById("orderForm").addEventListener("submit", e => {
   tt("SubmitForm", {content_name: document.getElementById("service").value});
   const v = id => document.getElementById(id).value.trim();
   const msg = ["طلب جديد من موقع ترف","الاسم: "+v("name"),"الخدمة: "+v("service"),
-    v("occasion") && "المناسبة: "+v("occasion"), v("date") && "التاريخ: "+v("date"), "التفاصيل: "+v("details")].filter(Boolean).join("\n");
+    v("occasion") && "المناسبة: "+v("occasion"), v("date") && "التاريخ: "+v("date"), v("emirate") && "الإمارة: "+v("emirate"), v("quantity") && "الكمية أو عدد الضيوف: "+v("quantity"), "التفاصيل: "+v("details")].filter(Boolean).join("\n");
   window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank");
 });
 </script>
