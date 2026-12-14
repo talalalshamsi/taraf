@@ -257,22 +257,6 @@ footer .logo{margin-bottom:10px}
 .float-wa svg{width:28px;height:28px;fill:#fff}
 
 
-/* ---------- Prices & FAQ ---------- */
-.price-note{margin-top:14px;color:var(--wine);font-weight:700}
-.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.price-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:30px}
-.price-card h3{font-family:"Amiri",serif;font-size:27px;color:var(--wine);margin-bottom:14px}
-.price-card ul{list-style:none;display:grid;gap:10px}
-.price-card li{display:flex;justify-content:space-between;gap:18px;border-bottom:1px dashed var(--line);padding-bottom:8px}
-.price-card li:last-child{border-bottom:0}
-.price-card b{color:var(--ink);white-space:nowrap}
-.price-card .small{font-size:14.5px;margin-top:14px}
-.faq{max-width:820px;margin:0 auto;display:grid;gap:12px}
-.faq details{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 22px}
-.faq summary{cursor:pointer;color:var(--ink);font-weight:700}
-.faq p{margin-top:8px;font-size:15.5px}
-.req{color:var(--wine)}
-
 @media (max-width:900px){
   .links{display:none}
   .hero{padding:36px 0 70px}
@@ -490,7 +474,7 @@ footer .logo{margin-bottom:10px}
             <div><label for="date">تاريخ المناسبة</label><input id="date" type="date"></div>
           </div>
           <div class="row">
-            <div><label for="emirate">الإمارة</label><select id="emirate"><option value="">اختر الإمارة</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
+            <div><label for="emirate">المدينة أو الإمارة</label><select id="emirate"><option value="">اختر المدينة أو الإمارة</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
             <div><label for="quantity">الكمية أو عدد الضيوف</label><input id="quantity" inputmode="numeric" placeholder="مثال: 24"></div>
           </div>
           <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
