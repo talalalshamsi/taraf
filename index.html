@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>INCIRA | تفاصيل تليق بمناسبتك</title>
-<meta name="description" content="INCIRA — دعوات رقمية فاخرة ومطبوعات ثلاثية الأبعاد حسب الطلب تُسلّم لكل الإمارات، وتنسيق مواليد ومناسبات في العين فقط.">
+<title>إنسيرا INCIRA | تفاصيل تليق بمناسبتك</title>
+<meta name="description" content="إنسيرا INCIRA — دعوات رقمية فاخرة ومطبوعات ثلاثية الأبعاد حسب الطلب تُسلّم لكل الإمارات، وتنسيق مواليد ومناسبات في العين فقط.">
 <meta name="theme-color" content="#faf6f2">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_AE">
-<meta property="og:site_name" content="INCIRA">
-<meta property="og:title" content="INCIRA | تفاصيل تليق بمناسبتك">
+<meta property="og:site_name" content="إنسيرا INCIRA">
+<meta property="og:title" content="إنسيرا INCIRA | تفاصيل تليق بمناسبتك">
 <meta property="og:description" content="دعوات رقمية فاخرة ومطبوعات ثلاثية الأبعاد حسب الطلب تُسلّم لكل الإمارات، وتنسيق مواليد ومناسبات في العين فقط.">
 <meta property="og:url" content="https://talalalshamsi.github.io/taraf/">
 <meta property="og:image" content="https://talalalshamsi.github.io/taraf/img/og-image.jpg">
@@ -60,7 +60,8 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 .env-back{position:absolute;inset:0;background:#ecd9d4;border-radius:4px;box-shadow:0 24px 50px -20px rgba(106,33,57,.35)}
 .env-letter{position:absolute;inset:8% 6% 6%;background:#fff;border-radius:3px;display:grid;place-items:center;text-align:center;z-index:2;transition:transform .9s cubic-bezier(.2,.8,.2,1) .45s;border:1px solid var(--line)}
 .env-letter b{font-family:"Amiri",serif;font-size:40px;color:var(--wine);line-height:1}
-.env-letter small{display:block;color:var(--gold);letter-spacing:4px;font-size:10px;margin-top:6px}
+.env-letter small{display:block;color:var(--gold);letter-spacing:4px;font-size:10px;margin-top:6px;direction:ltr}
+.env-en{display:block;font-family:"Tajawal",sans-serif;font-size:19px;font-weight:700;letter-spacing:5px;color:var(--wine);margin-top:5px;line-height:1;direction:ltr}
 .env-front{position:absolute;inset:0;z-index:3;border-radius:4px;background:#f2e2dd;clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%)}
 .env-flap{position:absolute;inset:0 0 auto 0;height:60%;z-index:4;transform-origin:top;transition:transform .6s ease;background:#e6cfc8;clip-path:polygon(0 0,100% 0,50% 100%)}
 .seal{position:absolute;z-index:5;left:50%;top:52%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--wine);display:grid;place-items:center;color:#f0dcb4;font-family:"Amiri",serif;font-size:20px;transition:transform .35s,opacity .35s}
@@ -72,8 +73,10 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 header{position:sticky;top:0;z-index:20;background:rgba(250,246,242,.88);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
 header.solid{border-color:var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:72px}
-.logo{font-family:"Amiri",serif;font-size:30px;font-weight:700;color:var(--wine);line-height:1;display:flex;flex-direction:column;align-items:center}
-.logo small{font-family:"Tajawal";font-size:10px;letter-spacing:3.5px;color:var(--gold);margin-top:2px}
+.logo{display:flex;flex-direction:column;align-items:center;line-height:1}
+.logo-ar{font-family:"Amiri",serif;font-size:30px;font-weight:700;color:var(--wine)}
+.logo-en{font-family:"Tajawal",sans-serif;font-size:16px;font-weight:700;letter-spacing:5px;color:var(--wine);margin-top:4px;direction:ltr}
+.logo small{font-family:"Tajawal";font-size:10px;letter-spacing:3.5px;color:var(--gold);margin-top:2px;direction:ltr}
 .links{display:flex;gap:30px;font-size:15px;color:var(--text)}
 .links a:hover{color:var(--wine)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:999px;font-weight:500;font-size:16px;border:0;cursor:pointer;font-family:inherit;transition:background .25s,color .25s,box-shadow .25s,transform .25s}
@@ -283,7 +286,7 @@ footer .logo{margin-bottom:10px}
 <div id="intro">
   <div class="env" aria-label="افتح">
     <div class="env-back"></div>
-    <div class="env-letter"><div><b>INCIRA</b><small>INCIRA.DESIGN</small></div></div>
+    <div class="env-letter"><div><b>إنسيرا</b><span class="env-en">INCIRA</span><small>DESIGN</small></div></div>
     <div class="env-front"></div>
     <div class="env-flap"></div>
     <div class="seal">I</div>
@@ -292,7 +295,7 @@ footer .logo{margin-bottom:10px}
 
 <header id="hdr">
   <div class="wrap nav">
-    <a href="#top" class="logo">INCIRA<small>INCIRA.DESIGN</small></a>
+    <a href="#top" class="logo"><span class="logo-ar">إنسيرا</span><span class="logo-en">INCIRA</span><small>DESIGN</small></a>
     <nav class="links"><a href="#services">خدماتنا</a><a href="#print3d">الطباعة ثلاثية الأبعاد</a><a href="#work">أعمالنا</a><a href="#prices">الأسعار</a><a href="#how">طريقة الطلب</a><a href="#faq">الأسئلة الشائعة</a><a href="#contact">تواصل</a></nav>
     <a class="btn btn-wine btn-sm" href="#order">اطلب تصميمك</a>
   </div>
@@ -396,7 +399,7 @@ footer .logo{margin-bottom:10px}
 
   <section class="alt">
     <div class="wrap">
-      <div class="head reveal"><span class="kicker">ليش INCIRA؟</span><h2>لأن مناسبتك تستاهل</h2></div>
+      <div class="head reveal"><span class="kicker">ليش إنسيرا؟</span><h2>لأن مناسبتك تستاهل</h2></div>
       <div class="why reveal">
         <div><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg><b>تصميم حصري</b><p>كل تصميم يُصنع لك، وما يتكرر لغيرك.</p></div>
         <div><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9A5 5 0 0 1 12 6.6 5 5 0 0 1 21.3 12C19 16.6 12 21 12 21z"/></svg><b>ذوق راقي</b><p>تفاصيل ناعمة تعكس ذوقك وذوق ضيوفك.</p></div>
@@ -498,7 +501,7 @@ footer .logo{margin-bottom:10px}
 </main>
 
 <footer>
-  <div class="logo">INCIRA<small>INCIRA.DESIGN</small></div>
+  <div class="logo"><span class="logo-ar">إنسيرا</span><span class="logo-en">INCIRA</span><small>DESIGN</small></div>
   تفاصيل تليق بمناسبتك · © <span id="yr"></span>
 </footer>
 
@@ -512,7 +515,7 @@ const CONFIG = { whatsapp:"971507538825", instagram:"tarafdesign9", tiktok:"tara
 // ===================
 
 const waBase = "https://wa.me/" + CONFIG.whatsapp;
-const hello = encodeURIComponent("السلام عليكم، شفت موقع INCIRA وحاب أستفسر عن تصميم لمناسبتي");
+const hello = encodeURIComponent("السلام عليكم، شفت موقع إنسيرا INCIRA وحاب أستفسر عن تصميم لمناسبتي");
 document.querySelectorAll(".js-wa").forEach(a => { a.href = waBase + "?text=" + hello; a.target = "_blank"; a.rel = "noopener"; });
 document.querySelectorAll(".js-wa-num").forEach(e => e.textContent = "0" + CONFIG.whatsapp.slice(3));
 document.querySelectorAll(".js-ig").forEach(a => a.href = "https://instagram.com/" + CONFIG.instagram);
@@ -559,7 +562,7 @@ document.getElementById("orderForm").addEventListener("submit", e => {
   e.preventDefault();
   tt("SubmitForm", {content_name: document.getElementById("service").value});
   const v = id => document.getElementById(id).value.trim();
-  const msg = ["طلب جديد من موقع INCIRA","الاسم: "+v("name"),"الخدمة: "+v("service"),
+  const msg = ["طلب جديد من موقع إنسيرا INCIRA","الاسم: "+v("name"),"الخدمة: "+v("service"),
     v("occasion") && "المناسبة: "+v("occasion"), v("date") && "التاريخ: "+v("date"), v("emirate") && "الإمارة: "+v("emirate"), v("quantity") && "الكمية أو عدد الضيوف: "+v("quantity"), "التفاصيل: "+v("details")].filter(Boolean).join("\n");
   window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank");
 });
