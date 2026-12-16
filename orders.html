@@ -340,13 +340,13 @@ async function autoSync(){
  if(revision===null){
  if(remotePayload===before){remember(remote.revision,before);say('تمت المزامنة · '+revision);return}
  if(!remote.data){say('ارفع النسخة الأولى يدوياً');return}
- if(!orders.length&&!products.length&&!events.length&&before===JSON.stringify(pack([],[],[],emptyStock()))){const d=unpack(remote.data);if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());say('تمت المزامنة · '+revision);return}
+ if(!orders.length&&!products.length&&!events.length&&before===JSON.stringify(pack([],[],[],emptyStock()))){const d=unpack(remote.data);const backup=current();localStorage.setItem('incira.production.before-auto-restore',backup);if(localStorage.getItem('incira.production.before-auto-restore')!==backup)throw Error('تعذر تأمين النسخة الاحتياطية');if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());say('تمت المزامنة · '+revision);return}
  say('توجد بيانات محلية وسحابية؛ اختر الاسترجاع بعد مراجعة النسخة المحلية');return;
  }
  if(remote.revision!==revision){
  if(before!==baseline){say('تعارض: التعديلات المحلية محفوظة. صدّر نسخة احتياطية قبل الاسترجاع؛ لن يتم الرفع تلقائياً.');return}
  if(!remote.data){say('النسخة السحابية غير موجودة');return}
- const d=unpack(remote.data);if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());
+ const d=unpack(remote.data);const backup=current();localStorage.setItem('incira.production.before-auto-restore',backup);if(localStorage.getItem('incira.production.before-auto-restore')!==backup)throw Error('تعذر تأمين النسخة الاحتياطية');if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());
  }else if(before!==baseline){const d=JSON.parse(before);unpack(d);const n=await writeSnapshot(d,revision);remember(n,before)}
  say(current()===baseline?'تمت المزامنة · '+revision:'تعديلات بانتظار المزامنة');
  });
