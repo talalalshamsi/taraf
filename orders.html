@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#702b43"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="INCIRA ADMIN"><link rel="manifest" href="./incira-admin.webmanifest"><link rel="icon" href="./incira-admin.svg"><meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'self'; connect-src https://incira-orders-api.almazaji-ad.workers.dev">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://www.gstatic.com; style-src 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; worker-src 'self'; connect-src https://incira-orders-api.almazaji-ad.workers.dev https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com">
 <title>INCIRA | إدارة الطلبات</title>
 <style>
 :root{--wine:#702b43;--bg:#faf6f2;--ink:#392830;--muted:#6e5c63;--line:#e7d9d6}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:16px/1.6 system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}main{max-width:900px;margin:auto;padding:22px 16px 40px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}h1{margin:0;color:var(--wine);font-size:26px;letter-spacing:3px}h2{font-size:19px;margin:0 0 12px}p{margin:4px 0}small,.muted{font-size:13px;color:var(--muted)}a{color:var(--wine)}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat,.panel,.item{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px}.stat span{display:block;font-size:13px;color:var(--muted)}.stat b{display:block;color:var(--wine);font-size:23px;overflow-wrap:anywhere}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}.bar>*{flex:1}button,input,select,textarea{font:inherit;min-height:44px;border-radius:9px}button{cursor:pointer;border:0;background:#f0e7e5;color:var(--wine);padding:8px 13px;font-weight:650}.primary{background:var(--wine);color:white}button:disabled{opacity:.6}input,select,textarea{width:100%;border:1px solid #d8c9c6;background:white;padding:10px;color:var(--ink)}label{display:block;font-size:14px}label>*{display:block;margin-top:5px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}.panel{margin:15px 0}.item{margin:10px 0;overflow-wrap:anywhere}.top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.pill{font-size:12px;background:#f2e8e7;color:var(--wine);border-radius:20px;padding:3px 9px}.item .bar{margin:10px 0 0}.item .bar select{flex:2}.notice{border-right:3px solid #a98b63;background:#f3ebe2;padding:10px 13px;border-radius:8px;font-size:13px;color:#5c4841}.error{color:#a21e39;font-weight:bold}.notes{white-space:pre-wrap}.empty{text-align:center;padding:30px;color:var(--muted)}[hidden]{display:none!important}@media(max-width:480px){.stat{padding:10px 6px}.stat b{font-size:19px}.grid{gap:9px}main{padding:16px 12px}.bar button{font-size:14px}}@media print{.bar,form,header a,#filters,.notice,#message,.item button,.item select{display:none!important}body{background:white}}
@@ -55,7 +55,7 @@ summary{cursor:pointer;min-height:44px;padding:8px 0}.urgent{background:#fff0dc;
 .spool-color-row{display:grid;grid-template-columns:46px minmax(0,1fr) 52px;align-items:center;gap:9px;margin-top:6px}.spool-color-row input[type=color]{padding:3px;min-width:0;height:46px;margin:0}.spool-color-row select{margin:0;min-width:0}#spoolColorSwatch{display:block;width:44px;height:44px;border:2px solid #b8a7a9;border-radius:10px;box-shadow:0 0 0 1px #fff}#spoolColorText{margin-top:6px;font-size:13px;overflow-wrap:anywhere}
 .direct-camera{display:flex;min-height:54px;align-items:center;justify-content:center;background:#70213c;color:white;border-radius:12px;padding:10px;font-size:16px;font-weight:750;cursor:pointer}.direct-file{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0;overflow:hidden;padding:0!important}.direct-auto{display:flex;gap:8px;align-items:center;margin:12px 0}.direct-auto input{width:22px;min-height:22px;margin:0;accent-color:#70213c}.direct-camera:has(+ input:disabled){opacity:.6}#directScanStatus{overflow-wrap:anywhere}
 </style></head><body><main>
-<header><div><h1>INCIRA</h1><small>إدارة الطلبات · V2.4.1</small></div><a href="./">موقع إنسيرا</a></header>
+<header><div><h1>INCIRA</h1><small>إدارة الطلبات · V2.5.3</small></div><a href="./">موقع إنسيرا</a></header>
 <div id="adminPageTitle"><div><h2 id="adminTitle">الطلبات</h2><p id="adminSubtitle">إدارة الطلبات والتسليم والفواتير</p></div><button type="button" id="adminResume" hidden>متابعة المسودة</button></div>
 <div class="stats" data-zone="orders"><div class="stat"><span>الطلبات</span><b id="count">0</b></div><div class="stat"><span>قيمة الطلبات (د.إ)</span><b id="total">0</b></div><div class="stat"><span>المتبقي (د.إ)</span><b id="due">0</b></div></div>
 <div class="stats" data-zone="orders" style="margin-top:8px"><div class="stat"><span>المحصل (د.إ)</span><b id="received">0</b></div><div class="stat"><span>الربح التقديري (د.إ)</span><b id="profit">—</b></div><div class="stat"><span>تسليم خلال 3 أيام أو متأخر</span><b id="urgent">0</b></div></div>
@@ -322,14 +322,36 @@ $('cloudRefresh').onclick=cloudLoad;$('cloudLogout').onclick=cloudLogout;documen
 import {login,logout,observe,readSnapshot,writeSnapshot} from './firebase-sync.js';
 const panel=document.createElement('details');
 panel.style.cssText='margin:12px;padding:12px;border:1px solid #bba69b;border-radius:12px;background:#fff';
-panel.innerHTML='<summary>مزامنة Firebase · تجريبية</summary><form><input type="email" aria-label="البريد الإلكتروني" placeholder="البريد الإلكتروني" required autocomplete="username"><input type="password" aria-label="كلمة المرور" placeholder="كلمة المرور" required autocomplete="current-password"><button>دخول</button></form><div hidden><button data-action="upload">رفع نسخة محلية</button> <button data-action="restore">استرجاع نسخة سحابية</button> <button data-action="logout">خروج</button></div><p role="status">البيانات محفوظة محلياً</p>';
+panel.innerHTML='<summary>مزامنة Firebase</summary><form><input type="email" aria-label="البريد الإلكتروني" placeholder="البريد الإلكتروني" required autocomplete="username"><input type="password" aria-label="كلمة المرور" placeholder="كلمة المرور" required autocomplete="current-password"><button>دخول</button></form><div hidden><button data-action="upload">رفع نسخة محلية</button> <button data-action="restore">استرجاع نسخة سحابية</button> <button data-action="logout">خروج</button></div><p role="status">البيانات محفوظة محلياً</p>';
 document.querySelector('header').after(panel);
 const form=panel.querySelector('form'), controls=panel.querySelector('div'), status=panel.querySelector('p');
-let revision=null,busy=false;
-const say=t=>status.textContent=t;
-async function work(fn){if(busy)return;busy=true;panel.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){say('لم تكتمل العملية: '+e.message)}finally{busy=false;panel.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+let revision=null,busy=false,active=false,baseline=null; const metaKey='incira.production.sync.base'; const current=()=>JSON.stringify(pack()); function remember(n,p){localStorage.setItem(metaKey,JSON.stringify({revision:n,payload:p}));revision=n;baseline=p} function loadBase(){try{const b=JSON.parse(localStorage.getItem(metaKey));if(Number.isSafeInteger(b?.revision)&&typeof b.payload==='string'){revision=b.revision;baseline=b.payload}}catch{}}
+const summary=panel.querySelector('summary');const say=t=>{status.textContent=t;summary.textContent='مزامنة Firebase · '+t};
+async function work(fn){if(busy)return;busy=true;panel.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){if(!navigator.onLine||e.code==='unavailable'||String(e.message).includes('Failed to get document from server'))say('الاتصال بالسحابة غير متاح · التعديلات المحلية محفوظة عند نجاح الحفظ المحلي، وستتم إعادة المحاولة تلقائياً');else say('لم تكتمل العملية: '+e.message)}finally{busy=false;panel.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 form.onsubmit=e=>{e.preventDefault();work(async()=>{const [email,password]=form.querySelectorAll('input');try{await login(email.value,password.value)}finally{password.value=''}})};
-observe(user=>{revision=null;form.hidden=!!user;controls.hidden=!user;say(user?'متصل. اختر الاسترجاع أو رفع نسخة محلية.':'البيانات محفوظة محلياً')});
+observe(user=>{active=!!user;revision=null;baseline=null;form.hidden=!!user;controls.hidden=!user;if(user){loadBase();say('متصل · جارٍ التحقق');}else say('البيانات محفوظة محلياً')});
+async function autoSync(){
+ if(!active||busy||!storageOK||document.hidden)return;
+ if(!navigator.onLine){say('غير متصل · المزامنة معلقة حتى عودة الإنترنت');return;}
+ await work(async()=>{
+ const before=current(), remote=await readSnapshot();
+ if(!active||current()!==before)return;
+ const remotePayload=remote.data?JSON.stringify(remote.data):null;
+ if(revision===null){
+ if(remotePayload===before){remember(remote.revision,before);say('تمت المزامنة · '+revision);return}
+ if(!remote.data){say('ارفع النسخة الأولى يدوياً');return}
+ if(!orders.length&&!products.length&&!events.length&&before===JSON.stringify(pack([],[],[],emptyStock()))){const d=unpack(remote.data);if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());say('تمت المزامنة · '+revision);return}
+ say('توجد بيانات محلية وسحابية؛ اختر الاسترجاع بعد مراجعة النسخة المحلية');return;
+ }
+ if(remote.revision!==revision){
+ if(before!==baseline){say('تعارض: التعديلات المحلية محفوظة. صدّر نسخة احتياطية قبل الاسترجاع؛ لن يتم الرفع تلقائياً.');return}
+ if(!remote.data){say('النسخة السحابية غير موجودة');return}
+ const d=unpack(remote.data);if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());
+ }else if(before!==baseline){const d=JSON.parse(before);unpack(d);const n=await writeSnapshot(d,revision);remember(n,before)}
+ say(current()===baseline?'تمت المزامنة · '+revision:'تعديلات بانتظار المزامنة');
+ });
+}
+setInterval(autoSync,30000);window.addEventListener('online',autoSync);window.addEventListener('offline',()=>say('غير متصل · المزامنة معلقة حتى عودة الإنترنت'));document.addEventListener('visibilitychange',autoSync);
 panel.querySelector('[data-action=logout]').onclick=()=>work(logout);
 panel.querySelector('[data-action=upload]').onclick=()=>work(async()=>{
  if(!storageOK)throw Error('التخزين المحلي غير متاح');
@@ -338,14 +360,15 @@ panel.querySelector('[data-action=upload]').onclick=()=>work(async()=>{
  if(revision!==null&&remote.revision!==revision)throw Error('تعارض: توجد نسخة أحدث على السحابة');
  if(revision===null&&remote.data!==null)throw Error('توجد نسخة سحابية؛ استرجعها أولاً بعد حفظ نسختك المحلية');
  if(!confirm('رفع البيانات المحلية إلى Firebase؟'))return;
- revision=await writeSnapshot(data,remote.revision);say('تم رفع النسخة · '+revision);
+ remember(await writeSnapshot(data,remote.revision),JSON.stringify(data));say('تم رفع النسخة · '+revision);
 });
 panel.querySelector('[data-action=restore]').onclick=()=>work(async()=>{
  const remote=await readSnapshot();if(!remote.data){say('لا توجد نسخة سحابية');return}
  const data=unpack(remote.data);
- if(!confirm('استبدال البيانات المحلية بالنسخة السحابية؟ سيتم تنزيل نسخة احتياطية أولاً.'))return;
+ if(!confirm('استبدال البيانات المحلية بالنسخة السحابية؟ سيتم حفظ نسخة احتياطية محلية وتنزيلها أولاً.'))return;
+ localStorage.setItem('incira.production.before-restore',current());if(localStorage.getItem('incira.production.before-restore')!==current())throw Error('تعذر تأمين النسخة الاحتياطية');
  const a=document.createElement('a'), url=URL.createObjectURL(new Blob([JSON.stringify(pack())],{type:'application/json'}));a.href=url;a.download='INCIRA-before-restore.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  if(!commit(data.orders,data.products,data.events,data.stock))throw Error('تعذر الحفظ المحلي');
- revision=remote.revision;say('تم الاسترجاع · '+revision);
+ remember(remote.revision,current());say('تم الاسترجاع · '+revision);
 });
 </script></body></html>
