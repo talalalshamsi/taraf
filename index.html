@@ -456,12 +456,12 @@ footer .logo .logo-img{height:130px;max-width:84vw}
     <div class="wrap">
       <div class="order reveal">
         <div class="side">
-          <div><h2>اطلب تصميمك</h2><p>عبّي التفاصيل واضغط «أرسل»، وبينفتح لك واتساب والرسالة جاهزة. نرد عليك بأسرع وقت.</p></div>
+          <div><h2>اطلب تصميمك</h2><p>عبّي التفاصيل وأرسل طلبك مباشرة إلى إنسيرا. بنتواصل معك لتأكيد السعر والموعد.</p></div>
           <p class="note-gold">المواعيد في المواسم تنحجز بسرعة، فاحجز موعدك بدري.</p>
         </div>
         <form id="orderForm">
           <div class="row">
-            <div><label for="name">الاسم <span class="req">*</span></label><input id="name" required placeholder="اسمك الكريم"></div>
+            <div><label for="name">الاسم <span class="req">*</span></label><input id="name" required maxlength="120" autocomplete="name" placeholder="اسمك الكريم"></div>
             <div><label for="service">الخدمة <span class="req">*</span></label>
               <select id="service" required>
                 <option value="">اختر الخدمة</option>
@@ -471,6 +471,7 @@ footer .logo .logo-img{height:130px;max-width:84vw}
                 <option>أكثر من خدمة</option>
               </select></div>
           </div>
+          <div><label for="customerPhone">رقم الهاتف <span class="req">*</span></label><input id="customerPhone" type="tel" required maxlength="40" autocomplete="tel" placeholder="05xxxxxxxx"></div>
           <div class="row">
             <div><label for="occasion">المناسبة</label><input id="occasion" placeholder="عرس، مولود، تخرّج…"></div>
             <div><label for="date">تاريخ المناسبة</label><input id="date" type="date"></div>
@@ -479,9 +480,8 @@ footer .logo .logo-img{height:130px;max-width:84vw}
             <div><label for="emirate">المدينة أو الإمارة</label><select id="emirate"><option value="">اختر المدينة أو الإمارة</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
             <div><label for="quantity">الكمية أو عدد الضيوف</label><input id="quantity" inputmode="numeric" placeholder="مثال: 24"></div>
           </div>
-          <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
-          <button class="btn btn-wine" type="submit">أرسل الطلب عبر واتساب</button>
-          <p class="hint">عندك صورة أو فكرة؟ أرسلها في نفس المحادثة بعد ما ينفتح واتساب.</p>
+          <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required maxlength="4000" placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
+          <p class="hint">بإرسال الطلب، توافق على حفظ بياناته ورقم التواصل لدى إنسيرا لغرض متابعة الطلب والتواصل معك.</p><button class="btn btn-wine" id="sendOrder" type="submit">إرسال طلب إلى إنسيرا</button><p id="orderResult" role="status" aria-live="polite" style="font-weight:600"></p><a id="orderWhatsApp" class="btn btn-outline" href="#" target="_blank" rel="noopener noreferrer">متابعة عبر واتساب / إرسال الصور</a><p class="hint">الطلب لا يعني اعتماد السعر أو حجز الموعد حتى يتم التأكيد معك.</p>
         </form>
       </div>
     </div>
@@ -556,14 +556,14 @@ const tt = (ev, p) => { try { window.ttq && ttq.track(ev, p || {}); } catch(e){}
 document.querySelectorAll('.js-wa, #wa3d').forEach(a => a.addEventListener('click', () => tt('Contact', {content_name: 'WhatsApp'})));
 document.querySelectorAll('.js-ig, .js-tt').forEach(a => a.addEventListener('click', () => tt('ClickButton', {content_name: a.classList.contains('js-ig') ? 'Instagram' : 'TikTok'})));
 document.querySelectorAll('#go3d, .svc').forEach(a => a.addEventListener('click', () => tt('ViewContent', {content_name: a.dataset.svc || ''})));
-document.getElementById("orderForm").addEventListener("submit", e => {
-  e.preventDefault();
-  tt("SubmitForm", {content_name: document.getElementById("service").value});
-  const v = id => document.getElementById(id).value.trim();
-  const msg = ["طلب جديد من موقع إنسيرا INCIRA","الاسم: "+v("name"),"الخدمة: "+v("service"),
-    v("occasion") && "المناسبة: "+v("occasion"), v("date") && "التاريخ: "+v("date"), v("emirate") && "الإمارة: "+v("emirate"), v("quantity") && "الكمية أو عدد الضيوف: "+v("quantity"), "التفاصيل: "+v("details")].filter(Boolean).join("\n");
-  window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank");
-});
+const orderForm=document.getElementById('orderForm'), result=document.getElementById('orderResult'), send=document.getElementById('sendOrder'), waOrder=document.getElementById('orderWhatsApp');
+let requestId=null, fingerprint=null, sending=false, acceptedId=null;
+const v=id=>document.getElementById(id).value.trim();
+function payload(){return {name:v('name'),phone:v('customerPhone'),service:v('service'),occasion:v('occasion'),delivery:v('date'),emirate:v('emirate'),quantity:v('quantity'),details:v('details')}}
+function updateWhatsApp(p){const lines=['طلب من موقع إنسيرا INCIRA',acceptedId&&'مرجع الطلب: '+acceptedId,'الاسم: '+p.name,'الهاتف: '+p.phone,'الخدمة: '+p.service,p.occasion&&'المناسبة: '+p.occasion,p.delivery&&'التاريخ: '+p.delivery,p.emirate&&'الإمارة: '+p.emirate,p.quantity&&'الكمية أو عدد الضيوف: '+p.quantity,'التفاصيل: '+p.details].filter(Boolean);waOrder.href=waBase+'?text='+encodeURIComponent(lines.join('\n'))}
+updateWhatsApp(payload());
+orderForm.addEventListener('input',()=>{acceptedId=null;updateWhatsApp(payload());result.textContent='';if(!sending)send.disabled=false});
+orderForm.addEventListener('submit',async e=>{e.preventDefault();if(sending||acceptedId)return;const p=payload();if(!p.name||!p.details||p.phone.replace(/[^0-9٠-٩۰-۹]/g,'').length<8){result.textContent='يرجى التأكد من الاسم ورقم الهاتف والتفاصيل.';return}const fp=JSON.stringify(p);if(fp!==fingerprint||!requestId){requestId=crypto.randomUUID();fingerprint=fp}sending=true;send.disabled=true;result.textContent='جاري إرسال الطلب…';const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);try{const res=await fetch('https://incira-orders-api.almazaji-ad.workers.dev/request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...p,id:requestId}),signal:controller.signal,credentials:'omit'});const data=await res.json();if(!res.ok||!data.ok)throw Error('send failed');acceptedId=data.id;result.textContent='تم استلام طلبك بنجاح! المرجع: '+acceptedId.slice(0,8).toUpperCase()+' — بنتواصل معك لتأكيد التفاصيل.';tt('SubmitForm',{content_name:p.service});updateWhatsApp(p)}catch{result.textContent='لم نتمكن من تأكيد وصول الطلب. حاول مرة أخرى أو استخدم واتساب أدناه.';updateWhatsApp(p)}finally{clearTimeout(timer);sending=false;send.disabled=!!acceptedId}});
 </script>
 </body>
 </html>
