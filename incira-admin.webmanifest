@@ -1,0 +1,20 @@
+{
+  "id": "./orders.html",
+  "name": "INCIRA ADMIN",
+  "short_name": "INCIRA",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./orders.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6f2",
+  "theme_color": "#702b43",
+  "icons": [
+    {
+      "src": "./incira-admin.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
