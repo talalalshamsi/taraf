@@ -1,0 +1,20 @@
+{
+  "id": "./filament.html",
+  "name": "INCIRA Filament",
+  "short_name": "INCIRA Stock",
+  "start_url": "./filament.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf0e9",
+  "theme_color": "#70213c",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "./incira-admin.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
