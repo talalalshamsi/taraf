@@ -53,7 +53,7 @@ summary{cursor:pointer;min-height:44px;padding:8px 0}.urgent{background:#fff0dc;
 @media print{#adminNav,#adminPageTitle,.adminQuick,#adminMoreTools{display:none!important}body:not(.invoice-mode) main>[data-zone]:not([data-zone="orders"]){display:none!important}body:not(.invoice-mode) #invoice{display:none!important}}
 
 </style></head><body><main>
-<header><div><h1>INCIRA</h1><small>إدارة الطلبات · V2.3</small></div><a href="./">موقع إنسيرا</a></header>
+<header><div><h1>INCIRA</h1><small>إدارة الطلبات · V2.3.1</small></div><a href="./">موقع إنسيرا</a></header>
 <div id="adminPageTitle"><div><h2 id="adminTitle">الطلبات</h2><p id="adminSubtitle">إدارة الطلبات والتسليم والفواتير</p></div><button type="button" id="adminResume" hidden>متابعة المسودة</button></div>
 <div class="stats" data-zone="orders"><div class="stat"><span>الطلبات</span><b id="count">0</b></div><div class="stat"><span>قيمة الطلبات (د.إ)</span><b id="total">0</b></div><div class="stat"><span>المتبقي (د.إ)</span><b id="due">0</b></div></div>
 <div class="stats" data-zone="orders" style="margin-top:8px"><div class="stat"><span>المحصل (د.إ)</span><b id="received">0</b></div><div class="stat"><span>الربح التقديري (د.إ)</span><b id="profit">—</b></div><div class="stat"><span>تسليم خلال 3 أيام أو متأخر</span><b id="urgent">0</b></div></div>
@@ -172,11 +172,11 @@ $('historyApply').onclick=()=>{const j=selectedHistory();if(!j)return;const f=$(
 function readSpoolLabel(raw){
  const t=String(raw||'').normalize('NFKC').replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776)).replace(/٫/g,'.').replace(/\r/g,'').trim();
  if(!t||t.length>20000)throw Error('الصق نص الملصق المقروء من الكاميرا.');
- const material=t.match(/\b(?:HYPER[\s-]*PLA|PLA[\s-]*(?:PLUS|PRO|SILK|MATTE|BASIC|HS)|PLA\s*\+|PLA)\b|\bPLA\s*\+/i)?.[0]||'';
+ const material=t.match(/\b(?:HYPER[ \t-]*PLA|PLA[ \t-]*(?:PLUS|PRO|SILK|MATTE|BASIC|HS))\b|\bPLA[ \t]*\+/i)?.[0]||t.match(/\b(?:HYPER[\s-]*PLA|PLA[\s-]*(?:PLUS|PRO|SILK|MATTE|BASIC|HS)|PLA\s*\+|PLA)\b|\bPLA\s*\+/i)?.[0]||'';
  if(!material&&/\b(?:PETG|ABS|ASA|TPU|PA6|NYLON)\b/i.test(t))throw Error('هذا الملصق يبدو لخامة غير PLA. المخزون الحالي مخصص لـ PLA.');
  const brands=['Creality','Bambu Lab','eSUN','SUNLU','JAYO','Polymaker','ELEGOO','Overture','Anycubic','Hatchbox','Prusament','Fiberlogy','Flashforge','Kingroon','ERYONE','Geeetech','AMOLEN','Voxelab','Ziro','YOUSU','3DHOJOR','ColorFabb','MatterHackers'];
  const brand=brands.find(b=>new RegExp('\\b'+b.replace(/ /g,'\\s*')+'\\b','i').test(t))||t.match(/(?:^|\n)\s*(?:brand|manufacturer|الشركة|الماركة)\s*[:：]\s*([^\n]{1,80})/i)?.[1]?.trim()||'';
- const palette=[['Black','#222222',/^(?:jet |carbon |matte )?black$|^أسود$|^اسود$/i],['White','#f2f2ed',/^(?:pure |matte |snow )?white$|^أبيض$|^ابيض$/i],['Red','#c52c39',/^(?:bright |dark |matte )?red$|^أحمر$|^احمر$/i],['Blue','#2866b9',/^(?:sky |royal |navy |light |dark )?blue$|^أزرق$|^ازرق$/i],['Green','#32944f',/^(?:lime |forest |light |dark )?green$|^أخضر$|^اخضر$/i],['Yellow','#edc62d',/^yellow$|^أصفر$|^اصفر$/i],['Pink','#e88eaa',/^pink$|^وردي$/i],['Purple','#7849a1',/^purple$|^بنفسجي$/i],['Orange','#e97527',/^orange$|^برتقالي$/i],['Gray','#808080',/^gr[ae]y$|^رمادي$/i],['Brown','#82543c',/^brown$|^بني$/i],['Beige','#d7c3a3',/^beige$|^بيج$/i],['Gold','#c6a24c',/^gold$|^ذهبي$/i],['Silver','#b9bcc3',/^silver$|^فضي$/i],['Clear','#e0e2e3',/^(clear|transparent)$|^شفاف$/i]];
+ const palette=[['Black','#222222',/^(?:jet |carbon |matte )?black$|^أسود$|^اسود$/i],['White','#f2f2ed',/^(?:pure |matte |snow )?white$|^أبيض$|^ابيض$/i],['Red','#c52c39',/^(?:bright |dark |matte )?red$|^أحمر$|^احمر$/i],['Blue','#2866b9',/^(?:sky |royal |navy |light |dark )?blue$|^أزرق$|^ازرق$/i],['Green','#32944f',/^(?:lime |forest |light |dark )?green$|^أخضر$|^اخضر$/i],['Yellow','#edc62d',/^yellow$|^أصفر$|^اصفر$/i],['Pink','#e88eaa',/^(?:(?:sakura|pastel|light|rose|hot|baby|matte) )?pink$|^وردي$/i],['Purple','#7849a1',/^purple$|^بنفسجي$/i],['Orange','#e97527',/^orange$|^برتقالي$/i],['Gray','#808080',/^gr[ae]y$|^رمادي$/i],['Brown','#82543c',/^brown$|^بني$/i],['Beige','#d7c3a3',/^beige$|^بيج$/i],['Gold','#c6a24c',/^gold$|^ذهبي$/i],['Silver','#b9bcc3',/^silver$|^فضي$/i],['Clear','#e0e2e3',/^(clear|transparent)$|^شفاف$/i]];
  let colorName=t.match(/(?:^|\n)\s*(?:colou?r|اللون)\s*[:：]?\s*([^\n]{1,50})/i)?.[1]?.trim()||'';
  if(!colorName){const lines=t.split('\n').map(l=>l.trim());colorName=lines.find(l=>palette.some(p=>p[2].test(l)))||''}
  if(!colorName){const hits=palette.filter(p=>new RegExp('\\b'+p[0]+'\\b','i').test(t));if(hits.length===1)colorName=hits[0][0]}
@@ -186,6 +186,7 @@ function readSpoolLabel(raw){
  const lines=t.split('\n');let grams=null;
  for(let i=0;i<lines.length;i++){if(/(?:net\s*(?:weight|wt\.?)|n\.?\s*w\.?\s*[:：]|filament\s*weight|الوزن\s*الصافي|وزن\s*الخامة)/i.test(lines[i])&&!/(?:gross|إجمالي)/i.test(lines[i])){grams=toG(lines[i].match(mass)||(!/(?:gross|إجمالي|spool weight)/i.test(lines[i+1]||'')?(lines[i+1]||'').match(mass):null));if(grams!==null)break}}
  if(grams===null){const hits=lines.filter(l=>!/(?:gross|spool\s*weight|tare|shipping|package|إجمالي|وزن البكرة)/i.test(l)).map(l=>l.match(/^\s*(\d+(?:[.,]\d+)?)\s*(kg|kgs|g|grams?|كغ|كجم|كيلوغرام|كيلو|غرام|جرام|غ|جم)\s*$/i)).filter(Boolean).map(toG).filter(n=>n!==null);if(new Set(hits).size===1)grams=hits[0]}
+ if(grams===null){const candidates=lines.filter(l=>/\bPLA\b/i.test(l)&&!/(?:gross|spool\s*weight|tare|shipping|package|إجمالي|وزن البكرة)/i.test(l)).flatMap(l=>Array.from(l.matchAll(/(?:^|[\s:;,])(\d+(?:[.,]\d+)?)\s*(kg|kgs|g|grams?|كغ|كجم|كيلوغرام|كيلو|غرام|جرام|غ|جم)(?![a-z])/gi)).map(toG)).filter(n=>n!==null);if(new Set(candidates).size===1)grams=candidates[0]}
  const name=[material?material.toUpperCase():'',colorName].filter(Boolean).join(' ').slice(0,80);
  return {name,brand:brand.slice(0,80),hex,grams,material,colorName};
 }
