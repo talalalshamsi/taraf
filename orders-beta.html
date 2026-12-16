@@ -55,7 +55,7 @@ summary{cursor:pointer;min-height:44px;padding:8px 0}.urgent{background:#fff0dc;
 .spool-color-row{display:grid;grid-template-columns:46px minmax(0,1fr) 52px;align-items:center;gap:9px;margin-top:6px}.spool-color-row input[type=color]{padding:3px;min-width:0;height:46px;margin:0}.spool-color-row select{margin:0;min-width:0}#spoolColorSwatch{display:block;width:44px;height:44px;border:2px solid #b8a7a9;border-radius:10px;box-shadow:0 0 0 1px #fff}#spoolColorText{margin-top:6px;font-size:13px;overflow-wrap:anywhere}
 .direct-camera{display:flex;min-height:54px;align-items:center;justify-content:center;background:#70213c;color:white;border-radius:12px;padding:10px;font-size:16px;font-weight:750;cursor:pointer}.direct-file{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;opacity:0;overflow:hidden;padding:0!important}.direct-auto{display:flex;gap:8px;align-items:center;margin:12px 0}.direct-auto input{width:22px;min-height:22px;margin:0;accent-color:#70213c}.direct-camera:has(+ input:disabled){opacity:.6}#directScanStatus{overflow-wrap:anywhere}
 </style></head><body><main>
-<header><div><h1>INCIRA</h1><small>إدارة الطلبات · V2.5.2 BETA</small></div><a href="./">موقع إنسيرا</a></header>
+<header><div><h1>INCIRA</h1><small>إدارة الطلبات · V2.5.3 BETA</small></div><a href="./">موقع إنسيرا</a></header>
 <div id="adminPageTitle"><div><h2 id="adminTitle">الطلبات</h2><p id="adminSubtitle">إدارة الطلبات والتسليم والفواتير</p></div><button type="button" id="adminResume" hidden>متابعة المسودة</button></div>
 <div class="stats" data-zone="orders"><div class="stat"><span>الطلبات</span><b id="count">0</b></div><div class="stat"><span>قيمة الطلبات (د.إ)</span><b id="total">0</b></div><div class="stat"><span>المتبقي (د.إ)</span><b id="due">0</b></div></div>
 <div class="stats" data-zone="orders" style="margin-top:8px"><div class="stat"><span>المحصل (د.إ)</span><b id="received">0</b></div><div class="stat"><span>الربح التقديري (د.إ)</span><b id="profit">—</b></div><div class="stat"><span>تسليم خلال 3 أيام أو متأخر</span><b id="urgent">0</b></div></div>
@@ -326,7 +326,7 @@ panel.innerHTML='<summary>مزامنة Firebase · تجريبية</summary><form
 document.querySelector('header').after(panel);
 const form=panel.querySelector('form'), controls=panel.querySelector('div'), status=panel.querySelector('p');
 let revision=null,busy=false,active=false,baseline=null; const metaKey='incira.beta.sync.base'; const current=()=>JSON.stringify(pack()); function remember(n,p){localStorage.setItem(metaKey,JSON.stringify({revision:n,payload:p}));revision=n;baseline=p} function loadBase(){try{const b=JSON.parse(localStorage.getItem(metaKey));if(Number.isSafeInteger(b?.revision)&&typeof b.payload==='string'){revision=b.revision;baseline=b.payload}}catch{}}
-const say=t=>status.textContent=t;
+const summary=panel.querySelector('summary');const say=t=>{status.textContent=t;summary.textContent='مزامنة Firebase · '+t};
 async function work(fn){if(busy)return;busy=true;panel.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){if(!navigator.onLine||e.code==='unavailable'||String(e.message).includes('Failed to get document from server'))say('الاتصال بالسحابة غير متاح · التعديلات المحلية محفوظة عند نجاح الحفظ المحلي، وستتم إعادة المحاولة تلقائياً');else say('لم تكتمل العملية: '+e.message)}finally{busy=false;panel.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 form.onsubmit=e=>{e.preventDefault();work(async()=>{const [email,password]=form.querySelectorAll('input');try{await login(email.value,password.value)}finally{password.value=''}})};
 observe(user=>{active=!!user;revision=null;baseline=null;form.hidden=!!user;controls.hidden=!user;if(user){loadBase();say('متصل · جارٍ التحقق');}else say('البيانات محفوظة محلياً')});
@@ -344,14 +344,14 @@ async function autoSync(){
  say('توجد بيانات محلية وسحابية؛ اختر الاسترجاع بعد مراجعة النسخة المحلية');return;
  }
  if(remote.revision!==revision){
- if(before!==baseline){say('تعارض: تم إيقاف المزامنة لحماية التعديلات المحلية');return}
+ if(before!==baseline){say('تعارض: التعديلات المحلية محفوظة. صدّر نسخة احتياطية قبل الاسترجاع؛ لن يتم الرفع تلقائياً.');return}
  if(!remote.data){say('النسخة السحابية غير موجودة');return}
  const d=unpack(remote.data);if(!commit(d.orders,d.products,d.events,d.stock))throw Error('تعذر الحفظ');remember(remote.revision,current());
  }else if(before!==baseline){const d=JSON.parse(before);unpack(d);const n=await writeSnapshot(d,revision);remember(n,before)}
  say(current()===baseline?'تمت المزامنة · '+revision:'تعديلات بانتظار المزامنة');
  });
 }
-setInterval(autoSync,15000);window.addEventListener('online',autoSync);window.addEventListener('offline',()=>say('غير متصل · المزامنة معلقة حتى عودة الإنترنت'));document.addEventListener('visibilitychange',autoSync);
+setInterval(autoSync,30000);window.addEventListener('online',autoSync);window.addEventListener('offline',()=>say('غير متصل · المزامنة معلقة حتى عودة الإنترنت'));document.addEventListener('visibilitychange',autoSync);
 panel.querySelector('[data-action=logout]').onclick=()=>work(logout);
 panel.querySelector('[data-action=upload]').onclick=()=>work(async()=>{
  if(!storageOK)throw Error('التخزين المحلي غير متاح');
@@ -365,7 +365,8 @@ panel.querySelector('[data-action=upload]').onclick=()=>work(async()=>{
 panel.querySelector('[data-action=restore]').onclick=()=>work(async()=>{
  const remote=await readSnapshot();if(!remote.data){say('لا توجد نسخة سحابية');return}
  const data=unpack(remote.data);
- if(!confirm('استبدال البيانات المحلية بالنسخة السحابية؟ سيتم تنزيل نسخة احتياطية أولاً.'))return;
+ if(!confirm('استبدال البيانات المحلية بالنسخة السحابية؟ سيتم حفظ نسخة احتياطية محلية وتنزيلها أولاً.'))return;
+ localStorage.setItem('incira.beta.before-restore',current());if(localStorage.getItem('incira.beta.before-restore')!==current())throw Error('تعذر تأمين النسخة الاحتياطية');
  const a=document.createElement('a'), url=URL.createObjectURL(new Blob([JSON.stringify(pack())],{type:'application/json'}));a.href=url;a.download='INCIRA-before-restore.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
  if(!commit(data.orders,data.products,data.events,data.stock))throw Error('تعذر الحفظ المحلي');
  remember(remote.revision,current());say('تم الاسترجاع · '+revision);
