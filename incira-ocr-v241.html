@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net; img-src blob: data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>INCIRA isolated label OCR</title><script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script></head><body><script>
+let busy=false;
+const origin='https://talalalshamsi.github.io';
+function send(m){parent.postMessage(m,origin)}
+window.addEventListener('message',async e=>{
+ if(e.source!==parent||e.origin!==origin||e.data?.type!=='incira-ocr-start'||typeof e.data.id!=='string'||!(e.data.image instanceof Blob)||e.data.image.size>12000000||busy)return;
+ busy=true;const id=e.data.id;let w;
+ try{
+  if(!window.Tesseract)throw Error('لم يتم تحميل محرك القراءة. تحقق من اتصال الإنترنت.');
+  w=await Tesseract.createWorker('eng',1,{workerPath:'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js',corePath:'https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1',langPath:'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int',cacheMethod:'none',logger:m=>send({type:'incira-ocr-progress',id,status:m.status,progress:m.progress})});
+  const candidates=[];
+  async function run(image,mode){
+   await w.setParameters({tessedit_pageseg_mode:String(mode),user_defined_dpi:'300'});
+   const {data}=await w.recognize(image);
+   candidates.push({text:String(data.text||'').slice(0,20000),confidence:Number(data.confidence)||0});
+  }
+  await run(e.data.image,11);
+  let enhanced=e.data.image;
+  try{const bitmap=await createImageBitmap(e.data.image),canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);bitmap.close();const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),d=pixels.data;const hist=new Uint32Array(256);for(let i=0;i<d.length;i+=4){const y=Math.round(.299*d[i]+.587*d[i+1]+.114*d[i+2]);d[i]=d[i+1]=d[i+2]=y;hist[y]++}const total=d.length/4;let lo=0,hi=255,n=0;while(lo<255&&(n+=hist[lo])<total*.02)lo++;n=0;while(hi>0&&(n+=hist[hi])<total*.02)hi--;if(hi-lo>35){for(let i=0;i<d.length;i+=4){const y=Math.round(Math.max(0,Math.min(255,(d[i]-lo)*255/(hi-lo))));d[i]=d[i+1]=d[i+2]=y}}ctx.putImageData(pixels,0,0);enhanced=await new Promise(resolve=>canvas.toBlob(b=>resolve(b||e.data.image),'image/png'))}catch{}
+  try{await run(enhanced,6)}catch{}
+  send({type:'incira-ocr-result',id,candidates});
+ }catch(err){send({type:'incira-ocr-error',id,message:String(err?.message||err).slice(0,400)})}
+ finally{if(w)try{await w.terminate()}catch{}busy=false}
+});
+send({type:'incira-ocr-ready'});
+</script></body></html>
