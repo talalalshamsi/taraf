@@ -326,7 +326,18 @@ panel.innerHTML='<summary>مزامنة Firebase</summary><form><input type="emai
 document.querySelector('header').after(panel);
 const form=panel.querySelector('form'), controls=panel.querySelector('div'), status=panel.querySelector('p');
 let revision=null,busy=false,active=false,baseline=null; const metaKey='incira.production.sync.base'; const current=()=>JSON.stringify(pack()); function remember(n,p){localStorage.setItem(metaKey,JSON.stringify({revision:n,payload:p}));revision=n;baseline=p} function loadBase(){try{const b=JSON.parse(localStorage.getItem(metaKey));if(Number.isSafeInteger(b?.revision)&&typeof b.payload==='string'){revision=b.revision;baseline=b.payload}}catch{}}
-const summary=panel.querySelector('summary');const say=t=>{status.textContent=t;summary.textContent='مزامنة Firebase · '+t};
+const summary=panel.querySelector('summary');
+const advice=document.createElement('p');advice.setAttribute('role','status');advice.style.cssText='font-size:13px;line-height:1.6';status.after(advice);
+function syncAdvice(t){
+ if(/تعارض|نسخة أحدث|بيانات محلية وسحابية|توجد نسخة سحابية/.test(t))return ['warning','لا تسترجع أو ترفع البيانات قبل مراجعة النسختين. صدّر بياناتك المحلية أولاً.'];
+ if(/غير متصل|غير متاح|معلقة/.test(t))return ['warning','تحقق من الإنترنت. استمر بالعمل فقط إذا نجح الحفظ المحلي.'];
+ if(/تأمين النسخة|التخزين المحلي|الحفظ المحلي|تعذر الحفظ/.test(t))return ['error','توقف عن التعديلات الجديدة وصدّر البيانات إن أمكن. تحقق من مساحة التخزين.'];
+ if(/ارفع النسخة الأولى/.test(t))return ['info','راجع البيانات المحلية ثم ارفع النسخة الأولى مرة واحدة.'];
+ if(/تمت المزامنة|تم رفع النسخة|تم الاسترجاع/.test(t))return ['ok','لا يلزم إجراء الآن.'];
+ if(/لم تكتمل/.test(t))return ['error','راجع تفاصيل الخطأ وأعد المحاولة بعد التحقق من الاتصال والصلاحيات.'];
+ return ['info',''];
+}
+const say=t=>{status.textContent=t;summary.textContent='مزامنة Firebase · '+t;const [level,message]=syncAdvice(t);advice.textContent=message;advice.hidden=!message;advice.style.color=level==='error'?'#a12626':level==='warning'?'#855000':level==='ok'?'#246443':'#444';};
 async function work(fn){if(busy)return;busy=true;panel.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){if(!navigator.onLine||e.code==='unavailable'||String(e.message).includes('Failed to get document from server'))say('الاتصال بالسحابة غير متاح · التعديلات المحلية محفوظة عند نجاح الحفظ المحلي، وستتم إعادة المحاولة تلقائياً');else say('لم تكتمل العملية: '+e.message)}finally{busy=false;panel.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 form.onsubmit=e=>{e.preventDefault();work(async()=>{const [email,password]=form.querySelectorAll('input');try{await login(email.value,password.value)}finally{password.value=''}})};
 observe(user=>{active=!!user;revision=null;baseline=null;form.hidden=!!user;controls.hidden=!user;if(user){loadBase();say('متصل · جارٍ التحقق');setTimeout(autoSync,0);}else say('البيانات محفوظة محلياً')});
