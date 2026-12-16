@@ -322,14 +322,14 @@ $('cloudRefresh').onclick=cloudLoad;$('cloudLogout').onclick=cloudLogout;documen
 import {login,logout,observe,readSnapshot,writeSnapshot} from './firebase-sync.js';
 const panel=document.createElement('details');
 panel.style.cssText='margin:12px;padding:12px;border:1px solid #bba69b;border-radius:12px;background:#fff';
-panel.innerHTML='<summary>مزامنة Firebase</summary><form><input type="email" aria-label="البريد الإلكتروني" placeholder="البريد الإلكتروني" required autocomplete="username"><input type="password" aria-label="كلمة المرور" placeholder="كلمة المرور" required autocomplete="current-password"><button>دخول</button></form><div hidden><button data-action="upload">رفع نسخة محلية</button> <button data-action="restore">استرجاع نسخة سحابية</button> <button data-action="logout">خروج</button></div><p role="status">البيانات محفوظة محلياً</p>';
+panel.innerHTML='<summary>مزامنة Firebase</summary><form><input type="email" aria-label="البريد الإلكتروني" placeholder="البريد الإلكتروني" required autocomplete="username"><input type="password" aria-label="كلمة المرور" placeholder="كلمة المرور" required autocomplete="current-password"><button>دخول</button></form><div hidden><button data-action="upload">رفع نسخة محلية</button> <button data-action="restore">استرجاع نسخة سحابية</button> <button data-action="backup">تنزيل نسخة الأمان</button> <button data-action="logout">خروج</button></div><p role="status">البيانات محفوظة محلياً</p>';
 document.querySelector('header').after(panel);
 const form=panel.querySelector('form'), controls=panel.querySelector('div'), status=panel.querySelector('p');
 let revision=null,busy=false,active=false,baseline=null; const metaKey='incira.production.sync.base'; const current=()=>JSON.stringify(pack()); function remember(n,p){localStorage.setItem(metaKey,JSON.stringify({revision:n,payload:p}));revision=n;baseline=p} function loadBase(){try{const b=JSON.parse(localStorage.getItem(metaKey));if(Number.isSafeInteger(b?.revision)&&typeof b.payload==='string'){revision=b.revision;baseline=b.payload}}catch{}}
 const summary=panel.querySelector('summary');const say=t=>{status.textContent=t;summary.textContent='مزامنة Firebase · '+t};
 async function work(fn){if(busy)return;busy=true;panel.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){if(!navigator.onLine||e.code==='unavailable'||String(e.message).includes('Failed to get document from server'))say('الاتصال بالسحابة غير متاح · التعديلات المحلية محفوظة عند نجاح الحفظ المحلي، وستتم إعادة المحاولة تلقائياً');else say('لم تكتمل العملية: '+e.message)}finally{busy=false;panel.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 form.onsubmit=e=>{e.preventDefault();work(async()=>{const [email,password]=form.querySelectorAll('input');try{await login(email.value,password.value)}finally{password.value=''}})};
-observe(user=>{active=!!user;revision=null;baseline=null;form.hidden=!!user;controls.hidden=!user;if(user){loadBase();say('متصل · جارٍ التحقق');}else say('البيانات محفوظة محلياً')});
+observe(user=>{active=!!user;revision=null;baseline=null;form.hidden=!!user;controls.hidden=!user;if(user){loadBase();say('متصل · جارٍ التحقق');setTimeout(autoSync,0);}else say('البيانات محفوظة محلياً')});
 async function autoSync(){
  if(!active||busy||!storageOK||document.hidden)return;
  if(!navigator.onLine){say('غير متصل · المزامنة معلقة حتى عودة الإنترنت');return;}
@@ -353,6 +353,7 @@ async function autoSync(){
 }
 setInterval(autoSync,30000);window.addEventListener('online',autoSync);window.addEventListener('offline',()=>say('غير متصل · المزامنة معلقة حتى عودة الإنترنت'));document.addEventListener('visibilitychange',autoSync);
 panel.querySelector('[data-action=logout]').onclick=()=>work(logout);
+panel.querySelector('[data-action=backup]').onclick=()=>work(async()=>{const entries=['incira.production.before-restore','incira.production.before-auto-restore'].map(key=>({key,payload:localStorage.getItem(key)})).filter(x=>x.payload);if(!entries.length){say('لا توجد نسخة أمان سابقة');return}for(const entry of entries){unpack(JSON.parse(entry.payload));}const a=document.createElement('a');const url=URL.createObjectURL(new Blob([JSON.stringify(entries.map(x=>({source:x.key,data:JSON.parse(x.payload)})))],{type:'application/json'}));a.href=url;a.download='INCIRA-safety-copies.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);say('تم طلب تنزيل نسخ الأمان');});
 panel.querySelector('[data-action=upload]').onclick=()=>work(async()=>{
  if(!storageOK)throw Error('التخزين المحلي غير متاح');
  const data=pack();unpack(data);
