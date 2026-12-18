@@ -18,6 +18,6 @@ INCIRA admin stores local state using `incira.orders.v1.1` and can use the exist
 5. Validate order creation through completion, invoice amounts, inventory reconciliation, backups/restores, offline/retry behavior, conflict handling, mobile PWA navigation and rollback. Only then consider publishing the consolidated experience. No paid services or account changes.
 
 ## Review status
-- Static structural/security check: 8 assertions passed (link destinations, no executable scripts/iframes/forms, two modules, one heading, RTL language, viewport, responsive breakpoint, no inline event handlers).
+- Static structural/security/mobile-readiness check after the user-supplied independent review: 13 assertions passed, including explicit unique link IDs, valid link destinations, the four iPhone safe-area CSS insets and standard font weights. Python test compilation also passed. The review's READY decision applied to the previous Phase 1 scope only, not to migration or deployment.
 - Browser visual/interaction test blocked in the executor: Chromium launcher exists but its binary is missing. No iPhone device test performed. Complete these in independent review.
 - Phase 1 is not a data merge and is not deployed. Review approval does not authorize publication of phase 2.
