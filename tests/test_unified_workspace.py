@@ -5,13 +5,15 @@ from pathlib import Path
 class Workspace(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.links, self.tags, self.attrs = {}, [], []
+        self.links, self.tags, self.attrs, self.anchors = {}, [], [], []
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
         self.tags.append(tag)
         self.attrs.append(attributes)
         if tag == "a":
-            self.links[attributes.get("id", "customer")] = attributes["href"]
+            self.anchors.append(attributes)
+            if attributes.get("id") and attributes.get("href"):
+                self.links[attributes["id"]] = attributes["href"]
 
 source = (Path(__file__).resolve().parents[1] / "workspace.html").read_text(encoding="utf-8")
 page = Workspace()
@@ -28,4 +30,9 @@ assert any(a.get("lang") == "ar" and a.get("dir") == "rtl" for a in page.attrs)
 assert any(a.get("name") == "viewport" for a in page.attrs)
 assert "@media(max-width:580px)" in source
 assert all(not any(key.startswith("on") for key in a) for a in page.attrs)
-print("8 static structural/security assertions passed.")
+assert len(page.anchors) == 3
+assert all(a.get("id") and a.get("href") for a in page.anchors)
+assert len({a["id"] for a in page.anchors}) == len(page.anchors)
+assert all(f"env(safe-area-inset-{side},0px)" in source for side in ("top", "right", "bottom", "left"))
+assert "font-weight:750" not in source and "font-weight:720" not in source
+print("13 static structural/security and mobile-readiness assertions passed.")
