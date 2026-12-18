@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   pull_request:
     branches: [ main, master ]
+  workflow_dispatch:        # manual run: Gitleaks scans the full history
+  schedule:
+    - cron: '17 3 * * 0'    # weekly (Sunday) full-history secret scan
 
 permissions:
   contents: read
@@ -36,16 +39,23 @@ jobs:
           BASE_REF: ${{ github.base_ref }}
           BEFORE: ${{ github.event.before }}
         run: |
+          echo "Commits in history: $(git rev-list --count HEAD)"
           if [ "$EVENT" = "pull_request" ]; then
-            git diff --check "origin/$BASE_REF...HEAD"
-          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            # Every commit in this push, not just the last one
-            git diff --check "$BEFORE" HEAD
+            RANGE="origin/$BASE_REF...HEAD"
+          elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}"; then
+            RANGE="$BEFORE HEAD"   # every commit in this push
           elif git rev-parse --verify -q HEAD~1 >/dev/null; then
-            git diff --check HEAD~1 HEAD
-          else
+            RANGE="HEAD~1 HEAD"
+          elif [ "$(git rev-list --count HEAD)" = "1" ]; then
             echo "First commit; nothing to compare against."
+            exit 0
+          else
+            echo "::error::Could not determine a diff range; refusing to pass silently."
+            exit 1
           fi
+          echo "Checking range: $RANGE"
+          git diff --check $RANGE
+          echo "No whitespace errors or conflict markers in $RANGE."
 
       - name: Validate JavaScript syntax (node --check)
         run: |
