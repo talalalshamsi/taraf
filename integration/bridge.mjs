@@ -21,7 +21,7 @@ function validDate(x) {
   const t = Date.parse(x + "T00:00:00Z");
   return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === x;
 }
-function canonicalRef(order) {
+export function sourceRefForOrder(order) {
   if (!isObject(order) || typeof order.id !== "string") fail("INVALID_ORDER");
   if (order.id.startsWith("WEB-")) {
     if (!WEB_REF.test(order.id)) fail("INVALID_WEB_SOURCE_REF");
@@ -104,7 +104,7 @@ const replay = (state, ticket) => ({state, ticket, outcome: "replay"});
 // Explicitly selected 3D-print sales orders only. The bridge stores no PII, payments or invoices.
 export function queueOrder(state, order) {
   state = validateState(state);
-  const sourceRef = canonicalRef(order);
+  const sourceRef = sourceRefForOrder(order);
   if (order.service !== PRINT_SERVICE || !ints(order.qty, 1, 1_000_000) ||
       !validDate(order.date) || !ORDER_STATES.has(order.status)) fail("ORDER_NOT_ELIGIBLE");
   const prior = state.tickets.find(t => t.sourceRef === sourceRef);
