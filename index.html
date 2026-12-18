@@ -69,7 +69,7 @@ h1,h2,h3{color:var(--ink);font-weight:700}
 #intro.open .env-letter{transform:translateY(-58%)}
 
 /* ---------- Header ---------- */
-header{position:sticky;top:0;z-index:20;background:rgba(250,246,242,.88);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+header{position:sticky;top:0;z-index:20;background:#F9EFE6;border-bottom:1px solid transparent;transition:border-color .3s}
 header.solid{border-color:var(--line)}
 .nav{display:flex;align-items:center;justify-content:space-between;height:104px}
 .logo{display:inline-flex;align-items:center;line-height:1}
@@ -249,7 +249,7 @@ input:focus,select:focus,textarea:focus{outline:0;border-color:var(--wine);backg
 .ct b{display:block;color:var(--ink);font-weight:700}
 .ct small{display:block;color:var(--text);font-size:14px;direction:ltr;text-align:right}
 
-footer{padding:50px 0 40px;text-align:center;font-size:14px;border-top:1px solid var(--line)}
+footer{padding:50px 0 40px;text-align:center;font-size:14px;border-top:1px solid var(--line);background:#F9EFE6}
 footer .logo{margin-bottom:10px}
 footer .logo .logo-img{height:130px;max-width:84vw}
 
@@ -277,6 +277,17 @@ footer .logo .logo-img{height:130px;max-width:84vw}
   .head{margin-bottom:40px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+@media (max-width:520px){
+  .logo-img{height:62px}
+  header .btn{display:none}
+  h1{font-size:35px;line-height:1.25}
+  .hero{padding:24px 0 48px}
+  .trust{gap:10px;margin-top:26px}
+  .trust b{font-size:13px}
+  .trust div{font-size:11px;line-height:1.5}
+  footer .logo .logo-img{height:96px}
+}
 </style>
 </head>
 <body>
