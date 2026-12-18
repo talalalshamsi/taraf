@@ -45,6 +45,7 @@ ok(!/tiktok\.com\/@/.test(d.body.innerHTML), 'no TikTok profile link in page');
 { const b = d.body.cloneNode(true); b.querySelectorAll('script,style').forEach(e => e.remove());
   const vis = b.textContent + ' ' + [...b.querySelectorAll('[alt],[aria-label],[title],[placeholder]')].map(e => (e.getAttribute('alt')||'')+(e.getAttribute('aria-label')||'')+(e.getAttribute('title')||'')+(e.getAttribute('placeholder')||'')).join(' ') + ' ' + d.title + ' ' + [...d.querySelectorAll('meta[name=description],meta[property^="og:title"],meta[property^="og:description"],meta[property="og:site_name"]')].map(m=>m.content).join(' ');
   ok(!/ترف|taraf/i.test(vis), 'no TARAF/ترف in visible text, alt, labels, title or share text'); }
+ok((d.body.textContent.match(/عربون نص قيمة الطلب|نص قيمة الطلب/g)||[]).length === 3, 'deposit = half the order value in 3 places');
 ok(d.querySelector('.tagline').textContent === 'فخامة التفاصيل… تبدأ بهدوء.', 'tagline present');
 ok([...d.querySelectorAll('img')].filter(i => i.getAttribute('alt') === '' && i.closest('#lb') === null).length === 0, 'every content image has alt text');
 ok([...d.querySelectorAll('img[src^="img/"]')].every(i => i.getAttribute('width') && i.getAttribute('height')), 'every image has width/height');

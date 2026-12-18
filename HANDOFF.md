@@ -39,10 +39,11 @@ Brand items done in the same PR:
 - Favicon and iPhone home-screen icon are INCIRA files (`img/incira-favicon-32.png`, `img/incira-icon-180.jpg`). Old TARAF icon files are kept, not deleted.
 - «INCIRA — سابقًا ترف» replaced by the tagline. Digital invitations note now «من 20 إلى 65 درهم».
 - Instagram link uses the official URL.
-- New FAQ «سياسة العربون والتعديلات والتسليم», written only from rules already on the site (one-week confirmation and deposit for styling, 20 AED extra edit for invitations, 3D quote and approval before printing, delivery rules). No new numbers.
+- New FAQ «سياسة العربون والتعديلات والتسليم», written from rules already on the site (one-week confirmation for styling, 20 AED extra edit for invitations, 3D quote and approval before printing, delivery rules) plus Talal's deposit rule.
+- Deposit (Talal, Dec 18, 2026: «العربون يكون نص القيمه»): half the order value, paid up front to confirm the order. Shown in the policy FAQ, the styling FAQ and the styling price card. When the remaining half is due was not stated, so the site does not say.
 
 ## Tests run (Dec 19, 2026)
-- `tests/site.dom.test.js` in jsdom (Node 22): 25/25 pass. Covers consent banner, pixel not loaded before consent, accept / deny / returning visitor, privacy button, Instagram and WhatsApp links, no TikTok profile link, no TARAF in visible text or share text, tagline, alt text, image sizes, JSON-LD, canonical, no base64 left, order form WhatsApp message, lightbox alt, every local image file exists.
+- `tests/site.dom.test.js` in jsdom (Node 22): 26/26 pass. Covers deposit text, consent banner, pixel not loaded before consent, accept / deny / returning visitor, privacy button, Instagram and WhatsApp links, no TikTok profile link, no TARAF in visible text or share text, tagline, alt text, image sizes, JSON-LD, canonical, no base64 left, order form WhatsApp message, lightbox alt, every local image file exists.
 - Both inline scripts pass `node --check`. No duplicate ids. `sitemap.xml` parses.
 - Run it again: `npm i jsdom@24` in a scratch folder, then `node tests/site.dom.test.js index.html .` (set `NODE_PATH` to that folder's `node_modules`).
 
@@ -54,7 +55,7 @@ Brand items done in the same PR:
 
 ## Open questions for Talal
 - Custom domain (e.g. incira.ae): needs his decision and may cost money.
-- Exact deposit amount or percentage, if he wants it shown on the site.
+- When the remaining half of the order is due (at delivery or before), if he wants it on the site.
 - Old TARAF image files in `img/` and `posts/` are unused by the site now. Delete only on his word.
 
 ## Next steps
