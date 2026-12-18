@@ -1,0 +1,131 @@
+name: CI Checks
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Syntax, Lint & Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Check for whitespace errors & merge conflict markers
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            git diff --check "origin/$BASE_REF...HEAD"
+          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # Every commit in this push, not just the last one
+            git diff --check "$BEFORE" HEAD
+          elif git rev-parse --verify -q HEAD~1 >/dev/null; then
+            git diff --check HEAD~1 HEAD
+          else
+            echo "First commit; nothing to compare against."
+          fi
+
+      - name: Validate JavaScript syntax (node --check)
+        run: |
+          set -e
+          count=0
+          while IFS= read -r -d '' f; do
+            echo "Checking syntax: $f"
+            node --check "$f"
+            count=$((count + 1))
+          done < <(find . -type f \( -name "*.js" -o -name "*.cjs" -o -name "*.mjs" \) \
+                     -not -path "*/node_modules/*" -not -path "./.git/*" -print0)
+          echo "Checked $count JS file(s)."
+
+      - name: Validate inline <script> blocks in HTML
+        run: |
+          mapfile -d '' HTML_FILES < <(find . -type f \( -name "*.html" -o -name "*.htm" \) \
+            -not -path "*/node_modules/*" -not -path "./.git/*" -print0)
+          node .github/scripts/check-html-scripts.mjs "${HTML_FILES[@]}"
+
+      - name: Validate JSON files
+        run: |
+          set -e
+          count=0
+          while IFS= read -r -d '' f; do
+            echo "Validating JSON: $f"
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f"
+            count=$((count + 1))
+          done < <(find . -type f \( -name "*.json" -o -name "*.webmanifest" \) \
+                     -not -path "*/node_modules/*" -not -path "./.git/*" -print0)
+          echo "Validated $count JSON file(s)."
+
+      - name: Install dependencies (if package.json exists)
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Dependency audit (high & critical vulnerabilities)
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --audit-level=high
+
+      - name: Run npm lint (if configured)
+        if: hashFiles('package.json') != ''
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.lint ? 0 : 1)"; then
+            npm run lint
+          else
+            echo "No lint script configured in package.json; skipping."
+          fi
+
+      - name: Run automated tests
+        run: |
+          shopt -s nullglob
+          if [ -f package.json ] && node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.test ? 0 : 1)"; then
+            echo "Running npm test..."
+            npm test
+          else
+            TEST_FILES=(tests/*.test.* tests/*.spec.* test/*.test.* test/*.spec.*)
+            if [ ${#TEST_FILES[@]} -gt 0 ]; then
+              echo "Running Node test runner on: ${TEST_FILES[*]}"
+              node --test "${TEST_FILES[@]}"
+            else
+              echo "No test suite found; skipping."
+            fi
+          fi
+
+  secret-scan:
+    name: Secret Scan (Gitleaks)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run Gitleaks secret scan
+        uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
