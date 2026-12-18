@@ -14,7 +14,8 @@
 <meta property="og:title" content="إنسيرا INCIRA | تفاصيل تليق بمناسبتك">
 <meta property="og:description" content="دعوات رقمية فاخرة ومطبوعات ثلاثية الأبعاد حسب الطلب تُسلّم لكل الإمارات، وتنسيق مواليد ومناسبات في العين فقط.">
 <meta property="og:url" content="https://talalalshamsi.github.io/taraf/">
-<meta property="og:image" content="https://talalalshamsi.github.io/taraf/img/og-image.jpg">
+<meta property="og:image" content="https://talalalshamsi.github.io/taraf/img/og-incira.jpg">
+<meta name="twitter:image" content="https://talalalshamsi.github.io/taraf/img/og-incira.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -78,8 +79,8 @@ header.solid{border-color:rgba(212,175,55,.25)}
 .links{display:flex;gap:30px;font-size:15px;color:var(--text)}
 .links a:hover{color:var(--wine)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:8px;font-weight:500;font-size:16px;border:0;cursor:pointer;font-family:inherit;transition:background .25s,color .25s,box-shadow .25s,transform .25s}
-.btn-wine{background:var(--wine);color:#fff}
-.btn-wine:hover{background:var(--wine-soft);box-shadow:0 10px 24px -12px rgba(106,33,57,.6)}
+.btn-wine{background:var(--wine);color:var(--gold)}
+.btn-wine:hover{background:var(--gold);color:var(--wine);box-shadow:0 10px 24px -12px rgba(106,33,57,.6)}
 .btn-line{border:1px solid var(--line);color:var(--ink);background:var(--paper)}
 .btn-line:hover{border-color:var(--wine);color:var(--wine)}
 .btn-sm{padding:10px 20px;font-size:14px}
@@ -280,7 +281,7 @@ footer .logo .logo-img{height:130px;max-width:84vw}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
-footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;background-color:#F9EFE6;background-size:185px 185px;background-position:-13.5px -50px;border:1px solid #D4AF37;border-radius:8px}
+
 @media (min-width:1024px){
   .nav{height:116px}
   header .logo-img{width:195px;height:105px;aspect-ratio:auto;max-width:none;background-size:228px 228px;background-position:-16.5px -61.5px}
@@ -296,6 +297,31 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
   .trust{gap:10px;margin-top:26px;font-size:13px;font-weight:500;line-height:1.5;color:var(--wine)}
   .trust b{font-size:13px;font-weight:500}
   .trust div{flex:1;font-size:13px;line-height:1.5;background:#F9EFE6;border:1px solid rgba(212,175,55,.4);border-radius:8px;padding:12px 14px}
+}
+
+/* ===== دفعة 18 ديسمبر: الشعار بصورته الكاملة + مواصفات Gemini ===== */
+header{box-shadow:0 2px 14px rgba(74,14,23,.07)}
+header .links a{font-family:"Tajawal",sans-serif;color:var(--wine)}
+header .logo-img{width:124px;height:124px;aspect-ratio:1/1;max-width:none;background:var(--logo-img) center/contain no-repeat}
+.nav{height:140px}
+section[id]{scroll-margin-top:148px}
+footer .logo{display:inline-flex;background:#F9EFE6;border:1px solid var(--gold);border-radius:8px;padding:12px 16px}
+footer .logo .logo-img{width:180px;height:180px;aspect-ratio:1/1;max-width:72vw;background:var(--logo-img) center/contain no-repeat}
+.brand-name{font-family:"Amiri",serif;font-size:24px;font-weight:700;color:var(--gold);margin:10px 0 2px}
+.env-crop{width:188px;height:188px;overflow:visible}
+.env-logo{width:100%;height:100%;object-fit:contain}
+.gal-cta{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;aspect-ratio:4/5;border-radius:8px;background:var(--wine);color:var(--gold);text-align:center;padding:20px;font-size:17px;font-weight:500}
+.gal-cta b{font-family:"Amiri",serif;font-size:22px}
+@media (min-width:1024px){
+ header .logo-img{width:132px;height:132px}
+ .nav{height:148px}
+}
+@media (max-width:520px){
+ .nav{height:132px}
+ header .logo-img{width:118px;height:118px}
+ #orderForm .btn{width:100%}
+ footer .logo .logo-img{width:150px;height:150px}
+ .env-crop{width:172px;height:172px}
 }
 </style>
 </head>
@@ -327,7 +353,7 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
         <h1>تفاصيل <span class="h1g"><em>تليق</em>&nbsp;بمناسبتك</span></h1>
         <p class="rotator">نصمّم لـ <span id="rot">عرسك</span></p>
         <p class="lead">دعوات رقمية فاخرة، وتنسيقات راقية، ومطبوعات ثلاثية الأبعاد. كل قطعة نصنعها لك أنت، بذوق يليق بك.</p>
-        <p class="price-note">INCIRA — سابقًا ترف</p>
+        
         <div class="cta">
           <a class="btn btn-wine" href="#order">اطلب تصميمك</a>
           <a class="btn btn-line" href="#work">شوف أعمالنا</a>
@@ -351,22 +377,16 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
       <div class="head reveal"><span class="kicker">خدماتنا</span><h2>كل تفاصيل مناسبتك في مكان واحد</h2><p>من أول فكرة لين آخر لمسة، نهتم بكل تفصيل عشان مناسبتك تطلع مثل ما تحلم فيها.</p></div>
       <div class="svcs">
         <a href="#order" class="svc reveal" data-svc="دعوة رقمية">
-          <div class="ph"><img src="img/inv-lavender.jpg" alt="" style="object-position:center 35%"></div>
+          <div class="ph"><img src="img/inv-lavender.jpg" alt="دعوة رقمية بتصميم اللافندر" style="object-position:center 35%"></div>
           <div class="body"><span class="n">٠١</span><h3>دعوات إلكترونية فاخرة</h3><p>دعوة باسمك وبذوقك للأعراس والملكة والمواليد والتخرّج، جاهزة ترسلها واتساب أو تنشرها.</p><p class="price-note">تبدأ من 20 درهم</p><span class="go">اطلب دعوتك</span></div>
         </a>
         <a href="#order" class="svc reveal" data-svc="تنسيق مناسبة">
-          <div class="ph"><img src="img/setup.jpg" alt=""></div>
+          <div class="ph"><img src="img/setup.jpg" alt="تنسيق طاولة مناسبة"></div>
           <div class="body"><span class="n">٠٢</span><h3>تنسيقات راقية للمناسبات</h3><p>طاولات وزوايا وتوزيعات بتنسيق متكامل يخلي ضيوفك يتذكرون التفاصيل. تنسيق المواليد والمناسبات في العين فقط.</p><p class="price-note">الباقات تبدأ من 350 درهم</p><span class="go">نسّق مناسبتك</span></div>
         </a>
         <a href="#order" class="svc reveal" data-svc="طباعة ثلاثية الأبعاد">
-          <div class="ph printer"><div class="pr" aria-hidden="true">
-            <div class="frame"></div>
-            <div class="glow"></div>
-            <div class="obj"><svg viewBox="0 0 100 90"><path d="M50 86S8 60 8 30A20 20 0 0 1 50 18a20 20 0 0 1 42 12c0 30-42 56-42 56z" fill="none" stroke="#D4AF37" stroke-width="2" stroke-dasharray="3 3"/><g class="fill"><path d="M50 86S8 60 8 30A20 20 0 0 1 50 18a20 20 0 0 1 42 12c0 30-42 56-42 56z" fill="#4A0E17"/><g stroke="rgba(255,255,255,.18)" stroke-width="1"><line x1="0" x2="100" y1="14" y2="14"/><line x1="0" x2="100" y1="19" y2="19"/><line x1="0" x2="100" y1="24" y2="24"/><line x1="0" x2="100" y1="29" y2="29"/><line x1="0" x2="100" y1="34" y2="34"/><line x1="0" x2="100" y1="39" y2="39"/><line x1="0" x2="100" y1="44" y2="44"/><line x1="0" x2="100" y1="49" y2="49"/><line x1="0" x2="100" y1="54" y2="54"/><line x1="0" x2="100" y1="59" y2="59"/><line x1="0" x2="100" y1="64" y2="64"/><line x1="0" x2="100" y1="69" y2="69"/><line x1="0" x2="100" y1="74" y2="74"/><line x1="0" x2="100" y1="79" y2="79"/><line x1="0" x2="100" y1="84" y2="84"/><line x1="0" x2="100" y1="89" y2="89"/></g></g></svg></div>
-            <div class="bed"></div>
-            <div class="rail"><div class="head"></div></div>
-          </div></div>
-          <div class="body"><span class="n">٠٣</span><h3>مطبوعات ثلاثية الأبعاد</h3><p>ميداليات بالأسماء، وتذكارات، وهدايا توزيعات. نطبعها لك بالألوان والتصميم اللي تختاره.</p><p class="price-note">السعر حسب التصميم والوقت والكمية</p><span class="go">اطلب قطعتك</span></div>
+          <div class="ph"><img src="img/keychains.jpg" alt="ميداليات وهدايا مطبوعة ثلاثية الأبعاد"></div>
+        <div class="body"><span class="n">٠٣</span><h3>مطبوعات ثلاثية الأبعاد</h3><p>ميداليات بالأسماء، وتذكارات، وهدايا توزيعات. نطبعها لك بالألوان والتصميم اللي تختاره.</p><p class="price-note">السعر حسب التصميم والوقت والكمية</p><span class="go">اطلب قطعتك</span></div>
         </a>
       </div>
     </div>
@@ -402,14 +422,14 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
     <div class="wrap">
       <div class="head reveal"><span class="kicker">من أعمالنا</span><h2>تفاصيل صنعناها بحب</h2></div>
       <div class="gallery">
-        <figure class="reveal"><img src="img/inv-baby.jpg" alt=""><figcaption>دعوة مولودة</figcaption></figure>
-        <figure class="reveal"><img src="img/setup2.jpg" alt=""><figcaption>تنسيق توزيعات</figcaption></figure>
-        <figure class="reveal"><img src="img/decor.jpg" alt=""><figcaption>عيد ميلاد</figcaption></figure>
-        <figure class="reveal"><img src="img/inv-lavender.jpg" alt=""><figcaption>دعوة مولود</figcaption></figure>
-        <figure class="reveal"><img src="img/invites.jpg" alt=""><figcaption>دعوات رقمية</figcaption></figure>
-        <figure class="reveal"><img src="img/setup.jpg" alt=""><figcaption>تنسيق طاولة</figcaption></figure>
-        <figure class="reveal"><img src="img/keychains.jpg" alt=""><figcaption>ميداليات بالأسماء</figcaption></figure>
-        <figure class="reveal"><img src="img/inv-baby.jpg" alt="" style="object-position:center 70%"><figcaption>تفاصيل الدعوة</figcaption></figure>
+        <figure class="reveal"><img src="img/inv-baby.jpg" alt="دعوة مولودة رقمية بتصميم وردي"><figcaption>دعوة مولودة</figcaption></figure>
+        <figure class="reveal"><img src="img/setup2.jpg" alt="تنسيق توزيعات مناسبة"><figcaption>تنسيق توزيعات</figcaption></figure>
+        <figure class="reveal"><img src="img/decor.jpg" alt="ديكور وتنسيق عيد ميلاد"><figcaption>عيد ميلاد</figcaption></figure>
+        <figure class="reveal"><img src="img/inv-lavender.jpg" alt="دعوة مولود بتصميم اللافندر"><figcaption>دعوة مولود</figcaption></figure>
+        <figure class="reveal"><img src="img/invites.jpg" alt="دعوات رقمية فاخرة"><figcaption>دعوات رقمية</figcaption></figure>
+        <figure class="reveal"><img src="img/setup.jpg" alt="تنسيق طاولة مناسبة بالورود"><figcaption>تنسيق طاولة</figcaption></figure>
+        <figure class="reveal"><img src="img/keychains.jpg" alt="ميداليات بالأسماء مطبوعة ثلاثية الأبعاد"><figcaption>ميداليات بالأسماء</figcaption></figure>
+        <a class="reveal gal-cta js-ig" href="#" target="_blank" rel="noopener"><span>شوف أحدث أعمالنا على إنستغرام</span><b>@incira.ae</b></a>
       </div>
       <div class="more reveal"><a class="btn btn-line js-ig" href="#" target="_blank" rel="noopener">شوف أكثر في إنستغرام</a></div>
     </div>
@@ -499,8 +519,10 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
             <div><label for="emirate">المدينة أو الإمارة</label><select id="emirate"><option value="">اختر المدينة أو الإمارة</option><option>أبوظبي</option><option>دبي</option><option>الشارقة</option><option>عجمان</option><option>أم القيوين</option><option>رأس الخيمة</option><option>الفجيرة</option><option>العين</option></select></div>
             <div><label for="quantity">الكمية أو عدد الضيوف</label><input id="quantity" inputmode="numeric" placeholder="مثال: 24"></div>
           </div>
-          <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
-          <button class="btn btn-wine" type="submit">أرسل الطلب عبر واتساب</button>
+          <p class="hint" id="cityNote" style="color:var(--wine);font-weight:500;display:none"></p>
+        <div><label for="details">التفاصيل <span class="req">*</span></label><textarea id="details" required placeholder="الأسماء، الألوان، الستايل اللي يعجبك…"></textarea></div>
+          <p class="hint">ملاحظة: التعديل الإضافي بعد استلام التصميم النهائي يضاف له 20 درهم.</p>
+        <button class="btn btn-wine" type="submit">أرسل الطلب عبر واتساب</button>
           <p class="hint">عندك صورة أو فكرة؟ أرسلها في نفس المحادثة بعد ما ينفتح واتساب.</p>
         </form>
       </div>
@@ -520,6 +542,7 @@ footer .logo .logo-img{width:158px;height:85px;aspect-ratio:auto;max-width:none;
 
 <footer>
   <div class="logo"><span class="logo-img" role="img" aria-label="INCIRA"></span></div>
+      <div class="brand-name">إنسيرا INCIRA</div>
   تفاصيل تليق بمناسبتك · © <span id="yr"></span>
 </footer>
 
@@ -544,11 +567,11 @@ document.getElementById("yr").textContent = new Date().getFullYear();
 
 // Intro: يفتح تلقائياً بعد لحظة، مرة وحدة بس لكل زيارة
 const intro = document.getElementById("intro");
-let seen = false; try { seen = sessionStorage.getItem("taraf_intro") === "1"; } catch(e){}
+let seen = false; try { seen = sessionStorage.getItem("incira_intro") === "1"; } catch(e){}
 if (seen) intro.remove();
 else {
   let done = false;
-  const open = () => { if (done) return; done = true; intro.classList.add("open"); setTimeout(() => intro.classList.add("gone"), 1400); setTimeout(() => intro.remove(), 2300); try { sessionStorage.setItem("taraf_intro","1"); } catch(e){} };
+  const open = () => { if (done) return; done = true; intro.classList.add("open"); setTimeout(() => intro.classList.add("gone"), 1400); setTimeout(() => intro.remove(), 2300); try { sessionStorage.setItem("incira_intro","1"); } catch(e){} };
   intro.addEventListener("click", open); setTimeout(open, 900);
 }
 
@@ -576,7 +599,22 @@ const tt = (ev, p) => { try { window.ttq && ttq.track(ev, p || {}); } catch(e){}
 document.querySelectorAll('.js-wa, #wa3d').forEach(a => a.addEventListener('click', () => tt('Contact', {content_name: 'WhatsApp'})));
 document.querySelectorAll('.js-ig, .js-tt').forEach(a => a.addEventListener('click', () => tt('ClickButton', {content_name: a.classList.contains('js-ig') ? 'Instagram' : 'TikTok'})));
 document.querySelectorAll('#go3d, .svc').forEach(a => a.addEventListener('click', () => tt('ViewContent', {content_name: a.dataset.svc || ''})));
-document.getElementById("orderForm").addEventListener("submit", e => {
+const serviceEl = document.getElementById("service");
+  const emirateEl = document.getElementById("emirate");
+  const cityNote = document.getElementById("cityNote");
+  const checkCity = () => {
+    const isEvent = serviceEl.value === "تنسيق مناسبة" || serviceEl.value === "أكثر من خدمة";
+    const notAlAin = emirateEl.value && emirateEl.value !== "العين";
+    if (isEvent && notAlAin) {
+      cityNote.textContent = "ملاحظة: خدمة التنسيق متوفرة في العين فقط، أما الدعوات الرقمية ومطبوعات 3D فمتوفرة لكل الإمارات.";
+      cityNote.style.display = "block";
+    } else {
+      cityNote.style.display = "none";
+    }
+  };
+  serviceEl.addEventListener("change", checkCity);
+  emirateEl.addEventListener("change", checkCity);
+  document.getElementById("orderForm").addEventListener("submit", e => {
   e.preventDefault();
   tt("SubmitForm", {content_name: document.getElementById("service").value});
   const v = id => document.getElementById(id).value.trim();
