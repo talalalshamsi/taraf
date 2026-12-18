@@ -10,12 +10,12 @@
 <style>
 :root{color-scheme:light;--wine:#70253f;--wine-dark:#42172a;--cream:#fbf7f3;--paper:#fffdfb;--ink:#302329;--muted:#6c5a60;--line:#e8dad6;--accent:#b68c64}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.65}
-main{max-width:1000px;margin:auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,40px) 32px}
+main{max-width:1000px;margin:auto;padding:clamp(20px,4vw,48px) clamp(16px,4vw,40px) 32px;padding-top:max(clamp(20px,4vw,48px),env(safe-area-inset-top,0px));padding-right:max(clamp(16px,4vw,40px),env(safe-area-inset-right,0px));padding-bottom:max(32px,env(safe-area-inset-bottom,0px));padding-left:max(clamp(16px,4vw,40px),env(safe-area-inset-left,0px))}
 header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:0 0 20px;gap:14px}
-.brand{font-size:clamp(20px,5vw,28px);font-weight:750;letter-spacing:.1em;color:var(--wine);direction:ltr}
+.brand{font-size:clamp(20px,5vw,28px);font-weight:700;letter-spacing:.1em;color:var(--wine);direction:ltr}
 header a{font-size:14px;color:var(--wine);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:9px;white-space:nowrap}
 .hero{margin:28px 0 24px;background:var(--wine-dark);color:#fff5eb;padding:clamp(24px,5vw,40px);border-radius:22px}
-h1{font-size:clamp(27px,5vw,40px);margin:0 0 6px;font-weight:720;line-height:1.25}
+h1{font-size:clamp(27px,5vw,40px);margin:0 0 6px;font-weight:700;line-height:1.25}
 .hero p{margin:10px 0 0;color:#e9d3d5;max-width:520px}
 .modules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .module{display:flex;flex-direction:column;gap:18px;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:19px;padding:clamp(18px,3vw,26px);box-shadow:0 8px 26px #42172a08}
@@ -35,7 +35,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
 </head>
 <body>
 <main>
-<header><div class="brand">INCIRA PRO</div><a href="https://talalalshamsi.github.io/taraf/">موقع العملاء</a></header>
+<header><div class="brand">INCIRA PRO</div><a id="customer" href="https://talalalshamsi.github.io/taraf/">موقع العملاء</a></header>
 <section class="hero" aria-labelledby="heading"><h1 id="heading">مساحة العمل</h1><p>إدارة أعمال إنسيرا والإنتاج من مكان واحد، باستخدام التطبيقات الحالية.</p></section>
 <section class="modules" aria-label="أقسام العمل">
 <article class="module">
