@@ -21,7 +21,7 @@ Last updated: 2026-12-19 (Dubai), by Claude (website owner since Dec 18, 2026).
 - TikTok account hidden until it is renamed. The ads pixel stays, but only after the visitor agrees.
 
 ## PR chain
-1. PR #20 `incira-brand-v2` (head `a095a7e`): palette, iOS safe areas, TikTok profile removed. Reviewed READY on code level. Waiting on Talal's merge.
+1. PR #20 `incira-brand-v2` (head `a095a7e`): palette, iOS safe areas, TikTok profile removed. Claude's review: READY on code level. Sara's review: BLOCKED over palette, TikTok and price ranges; Talal's spec of Dec 18, 2026 (23:23 UTC, main chat) sets exactly this palette, hides the TikTok account and sets 350–750 / 20–65 AED, so Claude reads those as decided. Waiting on Talal's merge.
 2. This PR `claude/incira-site-polish`, based on PR #20: the 8 website improvements below. Merge PR #20 first, then this one (GitHub retargets it to `main` automatically when #20 merges).
 
 ## What this PR changed
@@ -35,21 +35,22 @@ Last updated: 2026-12-19 (Dubai), by Claude (website owner since Dec 18, 2026).
 8. Custom domain readiness: all page links are relative. Only these absolute URLs must change when a domain is added: `og:url`, `og:image`, `canonical`, the JSON-LD block (`url`, `image`, `logo`) in `index.html`, plus `sitemap.xml` and the `Sitemap:` line in `robots.txt`. `robots.txt` only works at a domain root, so it becomes effective with the custom domain. No CNAME file was added and no repo was renamed.
 
 Brand items done in the same PR:
+- Page description and share text now say invitations are sent electronically and 3D products are delivered (Sara's review, Dec 19).
 - Share preview image was still the old TARAF logo (`img/og-image.jpg`). New `img/incira-og.jpg` (1200×630) is used instead. The old file is kept, not deleted.
-- Favicon and iPhone home-screen icon are INCIRA files (`img/incira-favicon-32.png`, `img/incira-icon-180.jpg`). Old TARAF icon files are kept, not deleted.
+- Favicon and iPhone home-screen icon are INCIRA files (`img/incira-favicon-32.png`, `img/incira-icon-180.jpg`), both plain downscales of the master logo (the icon PR #20 embedded was a tight crop that clipped the wordmark; it stays in PR #20's history). Old TARAF icon files are kept, not deleted.
 - «INCIRA — سابقًا ترف» replaced by the tagline. Digital invitations note now «من 20 إلى 65 درهم».
 - Instagram link uses the official URL.
 - New FAQ «سياسة العربون والتعديلات والتسليم», written from rules already on the site (one-week confirmation for styling, 20 AED extra edit for invitations, 3D quote and approval before printing, delivery rules) plus Talal's deposit rule.
 - Deposit (Talal, Dec 18, 2026: «العربون يكون نص القيمه»): half the order value, paid up front to confirm the order. Shown in the policy FAQ, the styling FAQ and the styling price card. When the remaining half is due was not stated, so the site does not say.
 
 ## Tests run (Dec 19, 2026)
-- `tests/site.dom.test.js` in jsdom (Node 22): 26/26 pass. Covers deposit text, consent banner, pixel not loaded before consent, accept / deny / returning visitor, privacy button, Instagram and WhatsApp links, no TikTok profile link, no TARAF in visible text or share text, tagline, alt text, image sizes, JSON-LD, canonical, no base64 left, order form WhatsApp message, lightbox alt, every local image file exists.
+- `tests/site.dom.test.js` in jsdom (Node 22): 29/29 pass. Covers deposit text, share text wording, WhatsApp button lifted while the banner is open, consent banner, pixel not loaded before consent, accept / deny / returning visitor, privacy button, Instagram and WhatsApp links, no TikTok profile link, no TARAF in visible text or share text, tagline, alt text, image sizes, JSON-LD, canonical, no base64 left, order form WhatsApp message, lightbox alt, every local image file exists.
 - Both inline scripts pass `node --check`. No duplicate ids. `sitemap.xml` parses.
 - Run it again: `npm i jsdom@24` in a scratch folder, then `node tests/site.dom.test.js index.html .` (set `NODE_PATH` to that folder's `node_modules`).
 
 ## Not tested yet
 - Real browsers (Chromium, WebKit/Safari) and a real iPhone: the build machine cannot download a browser. Asked Sara to test.
-- How the consent banner sits next to the WhatsApp button on small phones.
+- Sara found the consent banner covered the WhatsApp button at 390×844 (Chromium emulation). Fixed: while the banner is open the button moves above it (`body.consent-open`, height measured in JS). Needs her re-check.
 - Live share preview (WhatsApp/Instagram) of `incira-og.jpg`, which needs the site published.
 - GitHub Pages CI, if any.
 

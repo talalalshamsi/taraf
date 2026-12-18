@@ -19,6 +19,7 @@ function load(stored) {
 let { w, d, errors } = load(null);
 ok(errors.length === 0, 'no script errors on first visit ' + errors.join(' | '));
 ok(!d.getElementById('consent').hidden, 'consent banner visible on first visit');
+ok(d.body.classList.contains('consent-open'), 'WhatsApp button lifted above the banner while it is open');
 ok(typeof w.ttq === 'undefined', 'TikTok pixel NOT loaded before consent');
 ok(![...d.scripts].some(s => (s.src || '').includes('tiktok')), 'no tiktok script tag before consent');
 // tracking calls before consent are no-ops (no throw)
@@ -26,7 +27,7 @@ d.querySelector('.js-wa').dispatchEvent(new w.Event('click'));
 ok(typeof w.ttq === 'undefined', 'click before consent does not load pixel');
 // accept
 d.getElementById('consentYes').click();
-ok(d.getElementById('consent').hidden, 'banner hides after accept');
+ok(d.getElementById('consent').hidden && !d.body.classList.contains('consent-open'), 'banner hides after accept and WhatsApp button returns');
 ok(w.localStorage.getItem('incira_consent') === 'granted', 'choice stored');
 ok(typeof w.ttq !== 'undefined', 'pixel object created after accept');
 ok([...d.scripts].some(s => (s.src || '').includes('analytics.tiktok.com')), 'pixel script requested after accept');
@@ -46,6 +47,7 @@ ok(!/tiktok\.com\/@/.test(d.body.innerHTML), 'no TikTok profile link in page');
   const vis = b.textContent + ' ' + [...b.querySelectorAll('[alt],[aria-label],[title],[placeholder]')].map(e => (e.getAttribute('alt')||'')+(e.getAttribute('aria-label')||'')+(e.getAttribute('title')||'')+(e.getAttribute('placeholder')||'')).join(' ') + ' ' + d.title + ' ' + [...d.querySelectorAll('meta[name=description],meta[property^="og:title"],meta[property^="og:description"],meta[property="og:site_name"]')].map(m=>m.content).join(' ');
   ok(!/ترف|taraf/i.test(vis), 'no TARAF/ترف in visible text, alt, labels, title or share text'); }
 ok((d.body.textContent.match(/عربون نص قيمة الطلب|نص قيمة الطلب/g)||[]).length === 3, 'deposit = half the order value in 3 places');
+ok(!/الدعوات? الرقمية[^.]*تُسلّم|رقمية فاخرة ومطبوعات[^.]*تُسلّم/.test(d.querySelector('meta[property="og:description"]').content + d.querySelector('meta[name=description]').content), 'share/meta text does not say invitations are delivered');
 ok(d.querySelector('.tagline').textContent === 'فخامة التفاصيل… تبدأ بهدوء.', 'tagline present');
 ok([...d.querySelectorAll('img')].filter(i => i.getAttribute('alt') === '' && i.closest('#lb') === null).length === 0, 'every content image has alt text');
 ok([...d.querySelectorAll('img[src^="img/"]')].every(i => i.getAttribute('width') && i.getAttribute('height')), 'every image has width/height');
