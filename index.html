@@ -576,13 +576,19 @@ const tt = (ev, p) => { try { window.ttq && ttq.track(ev, p || {}); } catch(e){}
 document.querySelectorAll('.js-wa, #wa3d').forEach(a => a.addEventListener('click', () => tt('Contact', {content_name: 'WhatsApp'})));
 document.querySelectorAll('.js-ig, .js-tt').forEach(a => a.addEventListener('click', () => tt('ClickButton', {content_name: a.classList.contains('js-ig') ? 'Instagram' : 'TikTok'})));
 document.querySelectorAll('#go3d, .svc').forEach(a => a.addEventListener('click', () => tt('ViewContent', {content_name: a.dataset.svc || ''})));
+let lastOrderHandoff;
 document.getElementById("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  tt("SubmitForm", {content_name: document.getElementById("service").value});
   const v = id => document.getElementById(id).value.trim();
   const msg = ["طلب جديد من موقع إنسيرا INCIRA","الاسم: "+v("name"),"الخدمة: "+v("service"),
     v("occasion") && "المناسبة: "+v("occasion"), v("date") && "التاريخ: "+v("date"), v("emirate") && "الإمارة: "+v("emirate"), v("quantity") && "الكمية أو عدد الضيوف: "+v("quantity"), "التفاصيل: "+v("details")].filter(Boolean).join("\n");
-  window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank");
+  const url = waBase + "?text=" + encodeURIComponent(msg);
+  const now = performance.now();
+  // Ignore a rapid repeat of the same request, not changes or later retries.
+  if (lastOrderHandoff?.url === url && now - lastOrderHandoff.at < 1500) return;
+  lastOrderHandoff = { url, at: now };
+  tt("SubmitForm", {content_name: v("service")});
+  window.open(url, "_blank");
 });
 </script>
 </body>
