@@ -1,0 +1,11 @@
+{
+  "name": "incira-site",
+  "private": true,
+  "description": "INCIRA static site (GitHub Pages). npm is only used to run the page tests.",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "24.1.3"
+  }
+}

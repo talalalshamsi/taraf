@@ -1,0 +1,10 @@
+# INCIRA storefront.
+# GitHub Pages serves this site under /taraf/, so search engines only read
+# robots.txt at the domain root. This file takes effect once a custom domain
+# points at this repository (see HANDOFF.md). Admin pages also carry
+# <meta name="robots" content="noindex">, which works today; they are
+# not blocked here so crawlers can still read that noindex.
+User-agent: *
+Allow: /
+
+Sitemap: https://talalalshamsi.github.io/taraf/sitemap.xml
