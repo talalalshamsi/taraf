@@ -56,6 +56,8 @@ function inciraStopPixel(){
     });
   } catch(e){}
 }
+// TikTok's loaded library can re-write its session cookies (ttcsid*) after we delete them; clear them once more as the page closes.
+addEventListener("pagehide", function(){ if (!window.inciraTrack && window.ttq) inciraStopPixel(); });
 try { var c0 = localStorage.getItem("incira_consent"); if (c0 === "granted") inciraLoadPixel(); else if (c0 === "denied") inciraStopPixel(); } catch(e){}
 </script>
 <!-- /TikTok Pixel -->
