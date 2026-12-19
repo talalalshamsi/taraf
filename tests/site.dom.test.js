@@ -82,21 +82,29 @@ const ld = JSON.parse(d.querySelector('script[type="application/ld+json"]').text
 ok(ld['@type'] === 'LocalBusiness' && ld.telephone === '+971507538825', 'JSON-LD parses');
 ok(d.querySelector('link[rel=canonical]').href === 'https://talalalshamsi.github.io/taraf/', 'canonical');
 ok(!/base64/.test(html), 'no base64 images left in HTML');
-// order form opens WhatsApp with a message
-d.getElementById('name').value = 'اختبار'; d.getElementById('service').value = 'دعوة رقمية'; d.getElementById('details').value = 'تجربة';
-d.getElementById('orderForm').dispatchEvent(new w.Event('submit', { cancelable: true }));
-ok((w.__opened || '').startsWith('https://wa.me/971507538825?text='), 'order form builds WhatsApp message');
-// double tap on Send opens WhatsApp once; an edit or a later retry still opens it
-{ let opens = 0; w.open = () => { opens++; };
-  const send = () => d.getElementById('orderForm').dispatchEvent(new w.Event('submit', { cancelable: true }));
-  d.getElementById('details').value = 'طلب ثاني'; send(); send();
-  ok(opens === 1, 'double tap on Send opens WhatsApp only once (' + opens + ')');
-  d.getElementById('details').value = 'طلب ثاني معدل'; send();
-  ok(opens === 2, 'an edited request still opens WhatsApp');
-  const realNow = w.Date.now; w.Date.now = () => realNow() + 2000; send(); w.Date.now = realNow;
-  ok(opens === 3, 'the same request retried after a pause opens again'); }
+// Order integration uses a mocked API; never creates real customer records.
+(async()=>{
+const send=()=>d.getElementById('orderForm').dispatchEvent(new w.Event('submit',{cancelable:true}));
+const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
+for(const [id,value] of Object.entries({name:'اختبار',phone:'0500000000',service:'دعوة رقمية',details:'تجربة'}))d.getElementById(id).value=value;
+let calls=[],finish;
+w.fetch=(url,options)=>{calls.push({url,payload:JSON.parse(options.body)});return new Promise(resolve=>{finish=resolve;});};
+send();send();
+ok(calls.length===1,'double submit makes one API request');
+ok(calls[0]?.url.endsWith('/request'),'correct API route');
+const id=calls[0].payload.id;
+finish({ok:false,json:async()=>({error:'temporary'})});await tick();
+ok(d.getElementById('orderStatus').textContent.includes('لم نتأكد'),'failure is not shown as success');
+ok(!d.getElementById('orderWhatsApp').hidden,'WhatsApp fallback available');
+send();ok(calls[1]?.payload.id===id,'retry reuses request ID');
+finish({ok:true,json:async()=>({ok:true,id})});await tick();
+ok(d.getElementById('orderStatus').textContent.includes('تم تسجيل'),'success requires API acknowledgement');
+d.getElementById('details').value='طلب جديد';send();
+ok(calls[2]?.payload.id!==id,'changed request gets new ID');
+finish({ok:true,json:async()=>({ok:true,id:'wrong'})});await tick();
+ok(d.getElementById('orderStatus').textContent.includes('لم نتأكد'),'mismatched acknowledgement rejected');
 // required fields: the browser blocks an empty form before any script runs
-ok(['name','service','details'].every(id => d.getElementById(id).required), 'name, service and details are required fields');
+ok(['name','phone','service','details'].every(id => d.getElementById(id).required), 'name, service and details are required fields');
 // lightbox alt
 const g = d.querySelector('.gallery img'); g.click();
 ok(d.querySelector('#lb img').alt === g.alt && d.getElementById('lb').classList.contains('on'), 'lightbox copies alt text');
@@ -106,3 +114,5 @@ const refs = [...html.matchAll(/(?:src|href)="(img\/[^"]+)"/g)].map(m => m[1]).c
 const missing = refs.filter(r => !fs.existsSync(base + '/' + r));
 ok(missing.length === 0, 'all ' + refs.length + ' local image refs exist ' + missing.join(','));
 console.log(fails ? `\n${fails} FAILED` : '\nALL PASSED'); process.exit(fails ? 1 : 0);
+
+})().catch(e=>{console.error(e);process.exit(1);});
