@@ -1,0 +1,6 @@
+# On-main finding: Firebase web API key (public by design; protection is in Firebase
+# Security Rules and the key's referrer restriction). This is the fingerprint the
+# weekly main-history scan hits.
+420750b648024f4d9b96cffbc9765675506b25cc:firebase-sync-beta.js:gcp-api-key:4
+# Same key, on a side branch today; from the original report.
+2d62fa3a4b9c1248e8481ce80f5083be46df6da1:firebase-sync.js:gcp-api-key:4
