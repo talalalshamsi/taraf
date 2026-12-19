@@ -1,13 +1,20 @@
+# TALAL STRICT CI v1.0 — repository-adapted (Node 22).
+# Install as .github/workflows/ci.yml. Do not enable required checks
+# until the project implements every contract below and runs this workflow.
+# Require the single "TALAL Strict Gate" check; independently protect
+# workflow files, package scripts, tests and scanning configuration.
 name: CI Checks
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main, master]
   pull_request:
-    branches: [ main, master ]
-  workflow_dispatch:        # manual run: Gitleaks scans the full history
+    branches: [main, master]
+  merge_group:
+    types: [checks_requested]
+  workflow_dispatch:
   schedule:
-    - cron: '17 3 * * 0'    # weekly (Sunday) full-history secret scan
+    - cron: '17 3 * * 0' # preserve weekly review
 
 permissions:
   contents: read
@@ -17,125 +24,362 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  TALAL_PROFILE: web-data
+
+defaults:
+  run:
+    shell: bash
+
 jobs:
+  source:
+    name: Source Integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Check entire event diff (fail closed)
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as f:
+              event = json.load(f)
+          event_name = os.environ["GITHUB_EVENT_NAME"]
+          if event_name == "pull_request":
+              base = event["pull_request"]["base"]["sha"]
+          elif event_name == "push":
+              base = event["before"]
+          elif event_name == "merge_group":
+              base = event["merge_group"]["base_sha"]
+          elif event_name in {"schedule", "workflow_dispatch"}:
+              base = "0" * 40  # full-tree check when there is no change event
+          else:
+              raise SystemExit("Unsupported event: cannot determine diff base")
+          if not re.fullmatch(r"[0-9a-fA-F]{40}", base):
+              raise SystemExit("Invalid or missing diff base")
+          if base == "0" * 40:
+              base = subprocess.check_output(
+                  ["git", "hash-object", "-t", "tree", "-w", "--stdin"],
+                  input=b""
+              ).decode().strip()
+          else:
+              subprocess.run(["git", "cat-file", "-e", base + "^{commit}"], check=True)
+          subprocess.run(["git", "diff", "--check", base, "HEAD"], check=True)
+          print("Full event diff verified.")
+          PY
+
+      - name: Validate all tracked JavaScript and JSON
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re, subprocess, sys
+          raw = subprocess.check_output(["git", "ls-files", "-z"])
+          files = [os.fsdecode(p) for p in raw.split(b"\0") if p]
+          errors = []
+          js_count = json_count = 0
+          markers = re.compile(rb"(?m)^(?:<{7}|>{7}|\|{7})(?:[ \t].*)?\r?$")
+          for name in files:
+              path = pathlib.Path(name)
+              if path.is_symlink() or not path.is_file():
+                  errors.append(f"Unsupported tracked path (symlink/submodule/missing): {name!r}")
+                  continue
+              # Scan all tracked text files for unresolved conflict markers.
+              data = path.read_bytes()
+              if b"\0" not in data and markers.search(data):
+                  errors.append(f"Possible merge conflict marker: {name!r}")
+              if path.suffix.lower() in {".js", ".mjs", ".cjs"}:
+                  js_count += 1
+                  if subprocess.run(["node", "--check", "--", str(path.resolve())]).returncode:
+                      errors.append(f"Invalid JavaScript: {name!r}")
+              elif path.suffix.lower() in {".json", ".webmanifest"}:
+                  json_count += 1
+                  try:
+                      # Strict JSON; reject NaN and Infinity allowed by Python by default.
+                      def reject_constant(value):
+                          raise ValueError(f"Invalid JSON constant: {value}")
+                      def unique_keys(pairs):
+                          result = {}
+                          for key, value in pairs:
+                              if key in result:
+                                  raise ValueError(f"Duplicate JSON key: {key!r}")
+                              result[key] = value
+                          return result
+                      json.loads(data.decode("utf-8"), parse_constant=reject_constant,
+                                 object_pairs_hook=unique_keys)
+                  except (UnicodeError, ValueError) as exc:
+                      errors.append(f"Invalid JSON: {name!r}: {exc}")
+          print(f"JavaScript checked: {js_count}; JSON checked: {json_count}")
+          if js_count == 0:
+              errors.append("No tracked JavaScript files found; strict web profile requires source.")
+          for error in errors:
+              print(error, file=sys.stderr)
+          if errors:
+              raise SystemExit(1)
+          PY
+
+      - name: Validate inline scripts in tracked HTML (existing check)
+        run: |
+          set -euo pipefail
+          test -f .github/scripts/check-html-scripts.mjs
+          python3 - <<'PYHTML'
+          import os, pathlib, subprocess
+          files = [os.fsdecode(p) for p in subprocess.check_output(
+              ["git", "ls-files", "-z"]).split(b"\0") if p]
+          html = [p for p in files if pathlib.Path(p).suffix.lower() in {".html", ".htm"}]
+          if html:
+              subprocess.run(["node", ".github/scripts/check-html-scripts.mjs", *html], check=True)
+          elif os.environ["TALAL_PROFILE"] != "backend":
+              raise SystemExit("BLOCKED: browser profile has no tracked HTML.")
+          else:
+              print("Not applicable: backend repository has no HTML.")
+          PYHTML
+
   verify:
     name: Syntax, Lint & Tests
     runs-on: ubuntu-latest
-
+    timeout-minutes: 35
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: '22'
+          package-manager-cache: false
 
-      - name: Check for whitespace errors & merge conflict markers
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_REF: ${{ github.base_ref }}
-          BEFORE: ${{ github.event.before }}
+      - name: Existing dependency-free test suite (legacy repositories)
         run: |
-          echo "Commits in history: $(git rev-list --count HEAD)"
-          if [ "$EVENT" = "pull_request" ]; then
-            RANGE="origin/$BASE_REF...HEAD"
-          elif [ "$EVENT" = "push" ] && [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE^{commit}"; then
-            RANGE="$BEFORE HEAD"   # every commit in this push
-          elif git rev-parse --verify -q HEAD~1 >/dev/null; then
-            RANGE="HEAD~1 HEAD"
-          elif [ "$(git rev-list --count HEAD)" = "1" ]; then
-            echo "First commit; nothing to compare against."
-            exit 0
+          set -euo pipefail
+          if [[ -f package.json ]]; then
+            echo "Package-based tests run in the mandatory test step."
           else
-            echo "::error::Could not determine a diff range; refusing to pass silently."
-            exit 1
-          fi
-          echo "Checking range: $RANGE"
-          git diff --check $RANGE
-          echo "No whitespace errors or conflict markers in $RANGE."
-
-      - name: Validate JavaScript syntax (node --check)
-        run: |
-          set -e
-          count=0
-          while IFS= read -r -d '' f; do
-            echo "Checking syntax: $f"
-            node --check "$f"
-            count=$((count + 1))
-          done < <(find . -type f \( -name "*.js" -o -name "*.cjs" -o -name "*.mjs" \) \
-                     -not -path "*/node_modules/*" -not -path "./.git/*" -print0)
-          echo "Checked $count JS file(s)."
-
-      - name: Validate inline <script> blocks in HTML
-        run: |
-          mapfile -d '' HTML_FILES < <(find . -type f \( -name "*.html" -o -name "*.htm" \) \
-            -not -path "*/node_modules/*" -not -path "./.git/*" -print0)
-          node .github/scripts/check-html-scripts.mjs "${HTML_FILES[@]}"
-
-      - name: Validate JSON files
-        run: |
-          set -e
-          count=0
-          while IFS= read -r -d '' f; do
-            echo "Validating JSON: $f"
-            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f"
-            count=$((count + 1))
-          done < <(find . -type f \( -name "*.json" -o -name "*.webmanifest" \) \
-                     -not -path "*/node_modules/*" -not -path "./.git/*" -print0)
-          echo "Validated $count JSON file(s)."
-
-      - name: Install dependencies (if package.json exists)
-        if: hashFiles('package.json') != ''
-        run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
+            python3 - <<'PYLEGACY'
+          import os, pathlib, subprocess
+          files = [os.fsdecode(p) for p in subprocess.check_output(
+              ["git", "ls-files", "-z"]).split(b"\0") if p]
+          tests = [p for p in files if any(part in {"test", "tests"} for part in pathlib.Path(p).parts[:-1])
+                   and pathlib.Path(p).name.endswith((".test.js", ".test.mjs", ".test.cjs",
+                                                      ".spec.js", ".spec.mjs", ".spec.cjs"))]
+          if not tests:
+              print("No legacy Node tests found. The required project contract will block approval.")
+          else:
+              subprocess.run(["node", "--test", *tests], check=True)
+          PYLEGACY
           fi
 
-      - name: Dependency audit (high & critical vulnerabilities)
-        if: hashFiles('package-lock.json') != ''
+      - name: Verify mandatory project contract
+        id: contract
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          test -f package.json || { echo "BLOCKED: package.json missing"; exit 1; }
+          test -f package-lock.json || { echo "BLOCKED: package-lock.json missing"; exit 1; }
+          node <<'JS'
+          const p = require('./package.json');
+          const profile = process.env.TALAL_PROFILE;
+          if (!['web-data', 'static-site', 'backend'].includes(profile)) {
+            console.error('BLOCKED: unknown project profile.');
+            process.exit(1);
+          }
+          const required = ['lint', 'test', 'build', 'test:e2e'];
+          if (profile !== 'static-site') required.push('test:data');
+          const missing = required.filter(k =>
+            typeof p.scripts?.[k] !== 'string' || !p.scripts[k].trim());
+          if (missing.length) {
+            console.error('BLOCKED: missing required npm scripts: ' + missing.join(', '));
+            process.exit(1);
+          }
+          if (profile !== 'backend' && !(p.devDependencies?.['@playwright/test'] || p.dependencies?.['@playwright/test'])) {
+            console.error('BLOCKED: @playwright/test must be a declared dependency.');
+            process.exit(1);
+          }
+          console.log('Required project contract is present: ' + profile);
+          JS
+
+      - name: Install locked dependencies
+        id: install
+        run: npm ci
+
+      - name: Audit dependencies (high and critical)
+        id: audit
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm audit --audit-level=high
 
-      - name: Run npm lint (if configured)
-        if: hashFiles('package.json') != ''
+      - name: Lint (required)
+        id: lint
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run lint
+
+      - name: Unit and integration tests (required)
+        id: tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm test
+
+      - name: Build validation (required)
+        id: build
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run build
+
+      - name: Data integrity and backup/restore tests (required)
+        id: data
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.lint ? 0 : 1)"; then
-            npm run lint
+          set -euo pipefail
+          if [[ "$TALAL_PROFILE" == static-site ]]; then
+            echo "Not applicable: static-site profile. Reviewer must verify there is no persisted user data."
           else
-            echo "No lint script configured in package.json; skipping."
+            npm run test:data
           fi
 
-      - name: Run automated tests
+      - name: Install Playwright Chromium and WebKit
+        id: browsers
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: |
-          shopt -s nullglob
-          if [ -f package.json ] && node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.test ? 0 : 1)"; then
-            echo "Running npm test..."
-            npm test
+          set -euo pipefail
+          if [[ "$TALAL_PROFILE" == backend ]]; then
+            echo "Not applicable: backend profile requires API end-to-end tests, not browsers."
           else
-            TEST_FILES=(tests/*.test.* tests/*.spec.* test/*.test.* test/*.spec.*)
-            if [ ${#TEST_FILES[@]} -gt 0 ]; then
-              echo "Running Node test runner on: ${TEST_FILES[*]}"
-              node --test "${TEST_FILES[@]}"
-            else
-              echo "No test suite found; skipping."
-            fi
+            test -x ./node_modules/.bin/playwright
+            ./node_modules/.bin/playwright install --with-deps chromium webkit
           fi
+
+      - name: End-to-end browser tests (required)
+        id: e2e
+        if: ${{ !cancelled() && steps.install.outcome == 'success' && steps.browsers.outcome == 'success' && steps.build.outcome == 'success' }}
+        env:
+          CI: 'true'
+        run: npm run test:e2e
+
+      - name: Publish results and reject incomplete checks
+        if: ${{ always() }}
+        env:
+          CONTRACT: ${{ steps.contract.outcome }}
+          INSTALL: ${{ steps.install.outcome }}
+          AUDIT: ${{ steps.audit.outcome }}
+          LINT: ${{ steps.lint.outcome }}
+          TESTS: ${{ steps.tests.outcome }}
+          BUILD: ${{ steps.build.outcome }}
+          DATA: ${{ steps.data.outcome }}
+          BROWSERS: ${{ steps.browsers.outcome }}
+          E2E: ${{ steps.e2e.outcome }}
+        run: |
+          set -euo pipefail
+          result=0
+          {
+            echo '## Mandatory app checks'
+            echo '| Check | Outcome |'
+            echo '|---|---|'
+            for check in CONTRACT INSTALL AUDIT LINT TESTS BUILD DATA BROWSERS E2E; do
+              outcome="${!check:-missing}"
+              printf '| %s | %s |\n' "$check" "$outcome"
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          for check in CONTRACT INSTALL AUDIT LINT TESTS BUILD DATA BROWSERS E2E; do
+            [[ "${!check:-missing}" == success ]] || result=1
+          done
+          exit "$result"
 
   secret-scan:
     name: Secret Scan (Gitleaks)
     runs-on: ubuntu-latest
-
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
+          persist-credentials: false
 
-      - name: Run Gitleaks secret scan
-        uses: gitleaks/gitleaks-action@v3
+      - name: Install checksum-pinned Gitleaks CLI
+        run: |
+          set -euo pipefail
+          version=8.30.1
+          archive="gitleaks_${version}_linux_x64.tar.gz"
+          expected=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${version}/${archive}" \
+            -o "$work/$archive"
+          printf '%s  %s\n' "$expected" "$work/$archive" | sha256sum --check --strict
+          tar -xzf "$work/$archive" -C "$work" gitleaks
+          install -m 0755 "$work/gitleaks" "$RUNNER_TEMP/gitleaks"
+          "$RUNNER_TEMP/gitleaks" version
+
+      - name: Scan full reachable Git history and committed snapshot
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          # The submitted branch cannot weaken default scanning rules.
+          printf '[extend]\nuseDefault = true\n' > "$work/gitleaks.toml"
+          : > "$work/.gitleaksignore"
+          mkdir "$work/snapshot"
+          # Copy tracked files without relying on .gitattributes export-ignore.
+          python3 - "$work/snapshot" <<'PY'
+          import os, pathlib, shutil, subprocess, sys
+          root = pathlib.Path(sys.argv[1])
+          for raw in subprocess.check_output(["git", "ls-files", "-z"]).split(b"\0"):
+              if not raw:
+                  continue
+              src = pathlib.Path(os.fsdecode(raw))
+              if src.is_symlink() or not src.is_file():
+                  raise SystemExit(f"Unsupported tracked path: {str(src)!r}")
+              dst = root / src
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copyfile(src, dst)
+          PY
+          common=(--config "$work/gitleaks.toml" --gitleaks-ignore-path "$work/.gitleaksignore"
+            --ignore-gitleaks-allow --redact=100 --no-banner --no-color --exit-code 1)
+          result=0
+          # -m includes merge-parent diffs, not only first-parent history.
+          "$RUNNER_TEMP/gitleaks" git --log-opts="-m HEAD" "${common[@]}" . || result=1
+          "$RUNNER_TEMP/gitleaks" dir "${common[@]}" "$work/snapshot" || result=1
+          if [[ "$result" != 0 ]]; then
+            echo "BLOCKED: secret findings or scanner error."
+          fi
+          exit "$result"
+
+  gate:
+    name: TALAL Strict Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [source, verify, secret-scan]
+    if: ${{ always() }}
+    steps:
+      - name: Final independent CI verdict
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SOURCE: ${{ needs.source.result }}
+          VERIFY: ${{ needs.verify.result }}
+          SECRETS: ${{ needs.secret-scan.result }}
+          COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          verdict=READY_FOR_REVIEW
+          for check in SOURCE VERIFY SECRETS; do
+            [[ "${!check:-missing}" == success ]] || verdict=BLOCKED
+          done
+          {
+            echo '## TALAL Strict Gate'
+            printf 'Commit: `%s`\n\n' "$COMMIT"
+            printf '| Source | App checks | Secrets |\n|---|---|---|\n| %s | %s | %s |\n' "$SOURCE" "$VERIFY" "$SECRETS"
+            printf '\n**Verdict: %s**\n' "$verdict"
+            echo 'This verdict is not human approval and does not authorize deployment or merge.'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          [[ "$verdict" == READY_FOR_REVIEW ]]
