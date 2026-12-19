@@ -26,17 +26,37 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<!-- TikTok Pixel: loads only after the visitor accepts (see consent banner at the end of <body>) -->
+<!-- TikTok Pixel: loads only after the visitor accepts (see consent banner at the end of <body>).
+     Withdrawing consent stops tracking at once in the open page (inciraStopPixel), not only on the next visit. -->
 <script>
+window.inciraTrack = false;
 function inciraLoadPixel(){
-  if (window.ttq) return;
+  window.inciraTrack = true;
+  if (window.ttq) { try { ttq.grantConsent(); ttq.enableCookie(); } catch(e){} return; }
 !function (w, d, t) {
   w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie","holdConsent","revokeConsent","grantConsent"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e},ttq.load=function(e,n){var r="https://analytics.tiktok.com/i18n/pixel/events.js",o=n&&n.partner;ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=r,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};n=document.createElement("script");n.type="text/javascript",n.async=!0,n.src=r+"?sdkid="+e+"&lib="+t;e=document.getElementsByTagName("script")[0];e.parentNode.insertBefore(n,e)};
+  ttq.holdConsent();
   ttq.load('DCBSO23C77U0Q06F0B60');
+  ttq.grantConsent();
   ttq.page();
 }(window, document, 'ttq');
 }
-try { if (localStorage.getItem("incira_consent") === "granted") inciraLoadPixel(); } catch(e){}
+function inciraStopPixel(){
+  window.inciraTrack = false;
+  try { if (window.ttq) { ttq.revokeConsent(); ttq.disableCookie(); } } catch(e){}
+  try {
+    var host = location.hostname, paths = ["/", location.pathname.replace(/[^\/]*$/, "")];
+    document.cookie.split(";").forEach(function(c){
+      var n = c.split("=")[0].trim();
+      if (!/^(_tt|ttcsid)/.test(n)) return;
+      paths.forEach(function(pt){
+        document.cookie = n + "=; Max-Age=0; path=" + pt;
+        if (host) document.cookie = n + "=; Max-Age=0; path=" + pt + "; domain=" + host;
+      });
+    });
+  } catch(e){}
+}
+try { var c0 = localStorage.getItem("incira_consent"); if (c0 === "granted") inciraLoadPixel(); else if (c0 === "denied") inciraStopPixel(); } catch(e){}
 </script>
 <!-- /TikTok Pixel -->
 <style>
@@ -596,7 +616,7 @@ document.getElementById("wa3d").target="_blank";
 // Consent: the TikTok pixel loads only after "موافق"; the choice is kept on this device
 const consent = document.getElementById("consent");
 const showConsent = on => { consent.hidden = !on; document.body.classList.toggle("consent-open", on); if (on) document.body.style.setProperty("--consent-h", consent.offsetHeight + "px"); };
-const setConsent = v => { try { localStorage.setItem("incira_consent", v); } catch(e){} showConsent(false); if (v === "granted") inciraLoadPixel(); };
+const setConsent = v => { try { localStorage.setItem("incira_consent", v); } catch(e){} showConsent(false); if (v === "granted") inciraLoadPixel(); else inciraStopPixel(); };
 let consentChoice = null; try { consentChoice = localStorage.getItem("incira_consent"); } catch(e){}
 if (!consentChoice) showConsent(true);
 document.getElementById("consentYes").addEventListener("click", () => setConsent("granted"));
@@ -604,18 +624,24 @@ document.getElementById("consentNo").addEventListener("click", () => setConsent(
 document.getElementById("privacyBtn").addEventListener("click", () => showConsent(true));
 addEventListener("resize", () => { if (!consent.hidden) showConsent(true); }, {passive:true});
 
-// TikTok Pixel events (no-op until the visitor accepts)
-const tt = (ev, p) => { try { window.ttq && ttq.track(ev, p || {}); } catch(e){} };
+// TikTok Pixel events (no-op until the visitor accepts, and again the moment they withdraw)
+const tt = (ev, p) => { if (!window.inciraTrack) return; try { window.ttq && ttq.track(ev, p || {}); } catch(e){} };
 document.querySelectorAll('.js-wa, #wa3d').forEach(a => a.addEventListener('click', () => tt('Contact', {content_name: 'WhatsApp'})));
 document.querySelectorAll('.js-ig').forEach(a => a.addEventListener('click', () => tt('ClickButton', {content_name: 'Instagram'})));
 document.querySelectorAll('#go3d, .svc').forEach(a => a.addEventListener('click', () => tt('ViewContent', {content_name: a.dataset.svc || ''})));
+// A double tap must not open two WhatsApp messages; an edited request or a later retry still goes through (fix from PR #19).
+let lastOrderHandoff = null;
 document.getElementById("orderForm").addEventListener("submit", e => {
   e.preventDefault();
-  tt("SubmitForm", {content_name: document.getElementById("service").value});
   const v = id => document.getElementById(id).value.trim();
   const msg = ["طلب جديد من موقع إنسيرا INCIRA","الاسم: "+v("name"),"الخدمة: "+v("service"),
     v("occasion") && "المناسبة: "+v("occasion"), v("date") && "التاريخ: "+v("date"), v("emirate") && "الإمارة: "+v("emirate"), v("quantity") && "الكمية أو عدد الضيوف: "+v("quantity"), "التفاصيل: "+v("details")].filter(Boolean).join("\n");
-  window.open(waBase + "?text=" + encodeURIComponent(msg), "_blank");
+  const url = waBase + "?text=" + encodeURIComponent(msg);
+  const now = Date.now();
+  if (lastOrderHandoff && lastOrderHandoff.url === url && now - lastOrderHandoff.at < 1500) return;
+  lastOrderHandoff = { url, at: now };
+  tt("SubmitForm", {content_name: v("service")});
+  window.open(url, "_blank");
 });
 </script>
 </body>
