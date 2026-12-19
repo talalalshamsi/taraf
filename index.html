@@ -636,7 +636,7 @@ document.querySelectorAll('.js-wa, #wa3d').forEach(a => a.addEventListener('clic
 document.querySelectorAll('.js-ig').forEach(a => a.addEventListener('click', () => tt('ClickButton', {content_name: 'Instagram'})));
 document.querySelectorAll('#go3d, .svc').forEach(a => a.addEventListener('click', () => tt('ViewContent', {content_name: a.dataset.svc || ''})));
 // A double tap must not open two WhatsApp messages; an edited request or a later retry still goes through (fix from PR #19).
-let lastOrderHandoff = null;
+
 let pendingRequest = null;
 let sendingRequest = false;
 document.getElementById("orderForm").addEventListener("submit", async e => {
@@ -645,9 +645,15 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
   const v=id=>document.getElementById(id).value.trim();
   const status=document.getElementById("orderStatus"), wa=document.getElementById("orderWhatsApp"), btn=e.currentTarget.querySelector('button[type="submit"]');
   const payload={name:v("name"),phone:v("phone"),service:v("service"),occasion:v("occasion"),delivery:v("date"),emirate:v("emirate"),quantity:v("quantity"),details:v("details")};
-  if(payload.phone.replace(/[^0-9٠-٩۰-۹]/g,"").length<8){status.textContent="يرجى إدخال رقم تواصل صحيح.";return;}
+  payload.phone=payload.phone.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)-(c.charCodeAt(0)>=1776?1776:1632)));
+  const digits=payload.phone.replace(/[^0-9]/g,"");
+  wa.hidden=true;
+  if(digits.length<8||digits.length>15||!/^[+0-9\s().-]+$/.test(payload.phone)){status.textContent="يرجى إدخال رقم تواصل صحيح.";return;}
   const signature=JSON.stringify(payload);
-  if(!pendingRequest||pendingRequest.signature!==signature)pendingRequest={signature,id:crypto.randomUUID()};
+  if(!pendingRequest||pendingRequest.signature!==signature){
+    pendingRequest={signature,id:crypto.randomUUID(),confirmed:false};
+  }
+  if(pendingRequest.confirmed){wa.hidden=false;status.textContent="تم تسجيل هذا الطلب سابقاً. يمكنك متابعته عبر واتساب.";return;}
   const id=pendingRequest.id;
   const msg=["طلب من إنسيرا INCIRA","المرجع: "+id,...Object.entries(payload).filter(([,value])=>value).map(([key,value])=>({name:"الاسم",phone:"الهاتف",service:"الخدمة",occasion:"المناسبة",delivery:"التاريخ",emirate:"الإمارة",quantity:"الكمية",details:"التفاصيل"}[key])+": "+value)].join("\n");
   wa.href=waBase+"?text="+encodeURIComponent(msg);wa.hidden=false;
@@ -657,6 +663,7 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
     const response=await fetch("https://incira-orders-api.almazaji-ad.workers.dev/request",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...payload,id}),signal:controller.signal,credentials:"omit"});
     const result=await response.json();
     if(!response.ok||result.ok!==true||result.id!==id)throw Error("not confirmed");
+    pendingRequest.confirmed=true;
     status.textContent="تم تسجيل طلبك. يمكنك متابعته عبر واتساب.";
     wa.textContent="متابعة الطلب عبر واتساب";
   }catch{
